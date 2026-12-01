@@ -1,6 +1,6 @@
 {
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://directory-api-pbs2.onrender.com/api/:path*" },
+    { "source": "/api/(.*)", "destination": "https://directory-api-pbs2.onrender.com/api/$1" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]
 }
