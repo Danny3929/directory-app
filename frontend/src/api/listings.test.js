@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, it, expect, vi } from 'vitest';
 import {
   ApiError, fetchListings, fetchListing, fetchZips, fetchSimilarListings, fetchTagCounts, sendEnquiry, toGym,
@@ -136,6 +137,18 @@ describe('sendEnquiry', () => {
     expect(init.method).toBe('POST');
     expect(init.headers['Content-Type']).toBe('application/json');
     expect(JSON.parse(init.body)).toEqual(good);
+  });
+
+  it('sends the CSRF header from the csrftoken cookie, with cookies', async () => {
+    document.cookie = 'csrftoken=abc123';
+    try {
+      await sendEnquiry('flexline-fitness', good);
+      const init = fetch.mock.calls[0][1];
+      expect(init.headers['X-CSRFToken']).toBe('abc123');
+      expect(init.credentials).toBe('include');
+    } finally {
+      document.cookie = 'csrftoken=; max-age=0';
+    }
   });
 
   it('sends only the three boxes, whatever else is passed in', async () => {
