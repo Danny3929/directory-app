@@ -11,7 +11,8 @@ from pathlib import Path
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.management.base import BaseCommand, CommandError
-from django.db import IntegrityError, transaction
+from django.core.management.color import no_style
+from django.db import IntegrityError, connection, transaction
 from django.utils import timezone
 
 from listings.models import Listing, ListingImage, Tag
@@ -42,7 +43,19 @@ class Command(BaseCommand):
         except (KeyError, ValidationError, IntegrityError, TypeError) as exc:
             raise CommandError(f"Nothing was saved. Bad row: {exc!r}") from exc
 
+        self.reset_id_counters()
         self.stdout.write(self.style.SUCCESS(f"Seeded {len(rows)} gyms."))
+
+    @staticmethod
+    def reset_id_counters():
+        # Seeded gyms carry fixed ids. PostgreSQL does not move its id counter
+        # when an id is given, so the next new gym would reuse id 1, 2, ... and
+        # fail with a duplicate key. This moves each counter past the highest id.
+        # On SQLite there is nothing to reset and the list is empty.
+        statements = connection.ops.sequence_reset_sql(no_style(), [Listing, Tag, ListingImage])
+        with connection.cursor() as cursor:
+            for sql in statements:
+                cursor.execute(sql)
 
     def save_row(self, row):
         # New gyms keep the id they had in Task 2, so favourites saved in a
