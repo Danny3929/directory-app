@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../AuthContext.jsx';
 import { loginErrors, registerErrors, safeFrom, PASSWORD_MIN } from '../lib/account.js';
@@ -23,6 +23,14 @@ export default function AuthPage({ mode }) {
   const [serverError, setServerError] = useState(null); // { fields, message }
   const boxes = { email: useRef(null), password: useRef(null), role: useRef(null) };
 
+  const bannerRef = useRef(null);
+
+  // Focus the banner once, when a new server error arrives, not on every render
+  // (that stole the cursor from the box while typing). Must run before any early return.
+  useEffect(() => {
+    if (serverError) bannerRef.current?.focus();
+  }, [serverError]);
+
   const errors = { ...(tried ? check(values) : {}), ...(serverError?.fields ?? {}) };
 
   const from = safeFrom(location.state?.from);
@@ -32,7 +40,15 @@ export default function AuthPage({ mode }) {
   const change = (event) => {
     const { name, value } = event.target;
     setValues((v) => ({ ...v, [name]: value }));
-    setServerError((e) => e && { ...e, fields: { ...e.fields, [name]: undefined } });
+    setServerError((e) => {
+      if (!e) return e;
+      const fields = { ...e.fields, [name]: undefined };
+      const hadFieldErrors = Object.values(e.fields).some(Boolean);
+      // The message only described the field errors: once none are left, drop it,
+      // or a banner would pop up while the person is still typing.
+      if (hadFieldErrors && !Object.values(fields).some(Boolean)) return null;
+      return { ...e, fields };
+    });
   };
 
   const submit = async (event) => {
@@ -90,7 +106,7 @@ export default function AuthPage({ mode }) {
       <title>{`${title} | Nairobi gyms`}</title>
       <h1>{title}</h1>
       {showBanner && (
-        <div className="notice notice-error" role="alert" tabIndex={-1} ref={(el) => el?.focus()}>
+        <div className="notice notice-error" role="alert" tabIndex={-1} ref={bannerRef}>
           <p>{serverError.message}</p>
         </div>
       )}

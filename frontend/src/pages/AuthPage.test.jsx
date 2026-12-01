@@ -85,6 +85,30 @@ describe('register page', () => {
     expect(auth.login).not.toHaveBeenCalled();
   });
 
+  it('editing a rejected password shows no banner and keeps the cursor in the box', async () => {
+    auth.register.mockRejectedValue(
+      new ApiError('Please check the highlighted fields.', {
+        status: 400,
+        fields: { password: ['This password is too common.'] },
+      }),
+    );
+    mount('register');
+    await userEvent.type(screen.getByLabelText('Email'), 'a@b.co');
+    await userEvent.type(screen.getByLabelText(/Password/), 'password123');
+    await userEvent.selectOptions(screen.getByLabelText('I want to'), 'owner');
+    await userEvent.click(screen.getByRole('button', { name: 'Create an account' }));
+    await screen.findByText('This password is too common.');
+
+    const box = screen.getByLabelText(/Password/);
+    box.focus();
+    // Backspace several times in a row, like a person would.
+    for (const text of ['password12', 'password1', 'password']) {
+      await userEvent.type(box, text);
+      expect(screen.queryByRole('alert')).toBeNull();
+      expect(document.activeElement).toBe(box);
+    }
+  });
+
   it('registers, then logs in', async () => {
     auth.register.mockResolvedValue({});
     auth.login.mockResolvedValue({ id: 1, email: 'a@b.co', role: 'owner' });
