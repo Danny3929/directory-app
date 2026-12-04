@@ -6,7 +6,7 @@ A searchable directory of gyms in and around Nairobi. You can search by name, fi
 
 This is Tasks 2 and 3 of my Crepton Tech trial (Directory Search UI, then Django REST API). The React frontend in `frontend/` reads its gyms from a Django REST API in `backend/`. The gym data started as a local JSON file and is now loaded into the database with `seed_listings`.
 
-**Live site:** https://directory-app-two.vercel.app
+**Live site:** https://directory-app-gtyc.vercel.app (the API is proxied through `/api`, so login cookies stay same-site). The first request after a quiet spell can take about 50 seconds because the free Render instance sleeps.
 
 > Everything here is made up: the gym names, addresses, coordinates and prices are invented. Photos are free Unsplash photos, credited in [CREDITS.md](CREDITS.md).
 
@@ -303,8 +303,10 @@ I built this with an AI assistant. Here is where it went wrong and how I noticed
 
 Owners can pay (Stripe **test mode** only) to feature a gym for 30 days. Featured gyms show a badge and sort first.
 
-- **Live backend:** _added after the Render deploy_
-- **Live frontend:** _added after the Vercel deploy_
+- **Live backend:** https://directory-api-pbs2.onrender.com (health check: `/api/v1/health/`)
+- **Live frontend:** https://directory-app-gtyc.vercel.app
+- **Tested live on 2026-12-02 (Stripe test mode, card 4242):** one boost of "Moss Retest Gym". The success page said "waiting for Stripe" until the server confirmed. Stripe showed the `checkout.session.completed` delivery to the Render webhook as Delivered with HTTP 200. The gym's `is_featured` became true until 1 Jan 2027. The billing history page lists the boost as Paid, Ksh 500.
+- The Render free database `directory-db` is deleted by Render on 31 Dec 2026.
 
 Only a signature-verified Stripe webhook marks a boost as paid. The success page only asks the server and never decides by itself. The webhook ignores event IDs it has already handled, so a repeat cannot extend a boost twice.
 
@@ -327,4 +329,4 @@ Only a signature-verified Stripe webhook marks a boost as paid. The success page
 
 ### Secret scan of the git history
 
-Checked on 2026-11-20 across all 116 commits on all branches: no `sk_live_`, `rk_live_` or real `whsec_` strings and no committed `.env` files. Only `backend/.env.example` and `frontend/.env.example` were ever added (names, no values). The `sk_test_fake` and `whsec_test_fake` strings in the tests are made-up values, marked `# allow-commit-check`. Command used: `git log --all -p -G"(sk_test_|whsec_|rk_live|AKIA)"`.
+Re-checked on 2026-12-02 across all 123 commits on all branches, with the values hidden in the output. Matches were only the code that rejects live keys, its test (a made-up `sk_live_` plus `x` padding) and this README text; no real key, `whsec_` secret or Cloudinary URL. Only the two `.env.example` files were ever committed and are the only `.env` files tracked now. Earlier check, 2026-11-20 across 116 commits: no `sk_live_`, `rk_live_` or real `whsec_` strings and no committed `.env` files. Only `backend/.env.example` and `frontend/.env.example` were ever added (names, no values). The `sk_test_fake` and `whsec_test_fake` strings in the tests are made-up values, marked `# allow-commit-check`. Command used: `git log --all -p -G"(sk_test_|whsec_|rk_live|AKIA)"`.
