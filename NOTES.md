@@ -262,3 +262,14 @@ Still unwritten: why the first real-browser save failed when 169 tests passed (a
 - First CI run: the frontend job failed at `npm ci` (backend passed). Cause: `package-lock.json` was made on Windows and lacked `@emnapi/core` and `@emnapi/runtime`, which Linux needs; `npm ci` on Windows was fine, so only a real Linux run showed it. Found by temporarily copying npm's own error into the run's annotations (a log needs a login). Fix: regenerated the lockfile (small version bumps inside the allowed ranges); lint, 360 tests and build pass; CI green.
 - One frontend test failed once locally and passed on rerun: the known flaky one, still not fixed.
 - The README badge shows the status of `main`, so it only turns green after this branch is merged.
+
+## Task 5, steps 11 to 13: live deploy and first real boost (2026-12-02)
+- Live: frontend on Vercel (`/api` proxied to Render so cookies stay same-site), backend on Render (gunicorn, WhiteNoise, free PostgreSQL), photos on Cloudinary. Webhook registered in the Stripe sandbox for `checkout.session.completed` only.
+- Live boost test: test card 4242, Ksh 500, "Moss Retest Gym". Stripe shows the event Delivered, HTTP 200. The API returned `is_featured: true` and the billing page shows one Paid row, featured until 1 Jan 2027. Only the webhook set `featured_until`; the success page only waited.
+- Bug 1 (CSRF on enquiries): sending an enquiry on the live site failed because the request skipped the CSRF header. Unit tests never sent an Origin header, so they passed. Fix `25a0117`: `sendEnquiry` goes through `apiFetch`. Cause of missing it: same-origin tests only. Rule: a write feature is not checked until a real browser on another address has done it.
+- Bug 2 (id sequence): after `seed_listings` loaded rows with fixed ids, the next new gym got an id that already existed and the save failed. Fix `e490169`: reset the sequences after seeding, two tests.
+- Bug 3 (auth banner): the error banner stole focus while editing a rejected field. Fix `c841894`.
+- Wrong first guess: the old `directory-app-two.vercel.app` build pointed at `localhost:8000`; the fix was `VITE_API_URL=/api/v1` on Vercel (Production only).
+- Free tier: the Render instance sleeps (first request about 50 seconds); the free database is deleted on 31 Dec 2026.
+- Secret scan of 123 commits: only the two `.env.example` files were ever committed.
+- Not run by a person yet: phone check, phone enquiry, login with a typed password.
