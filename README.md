@@ -79,7 +79,7 @@ npm run dev        # opens on http://localhost:5173
 
 `VITE_API_URL` in `frontend/.env` is the address of the API. If the backend is stopped, the pages show "Could not load gyms. Please try again."
 
-Test commands: `python -m pytest` inside `backend/` (76 tests) and `npm test` inside `frontend/` (263 tests).
+Test commands: `python -m pytest` inside `backend/` (200 tests, checked 2026-12-05) and `npm test` inside `frontend/` (363 tests, checked 2026-12-05).
 
 Other frontend commands, all run inside `frontend/`:
 
@@ -158,7 +158,7 @@ Only published gyms are shown. Hidden gyms give 404. Every error has the same sh
 | `CORS_ALLOWED_ORIGINS` | comma-separated frontend addresses |
 | `DATABASE_URL` | optional; leave out to use `backend/db.sqlite3` |
 
-**Backend tests:** `python -m pytest` inside `backend/` runs 76 tests (enquiries 18, listings 13, seed command 9, distance and featured rules 9, models 7, settings 7, tags/health/docs 6, admin 5). They cover each filter, the distance radius, 12 per page, enquiry checks, the 5-per-hour limit, a query count limit (`django_assert_max_num_queries`), and hidden gyms. To prove they can fail, I broke the all-or-nothing seed, the hidden-gym rule and the price-overlap rule on purpose, and a test failed each time.
+**Backend tests:** `python -m pytest` inside `backend/` runs 200 tests today; the Task 3 part was 76 (enquiries 18, listings 13, seed command 9, distance and featured rules 9, models 7, settings 7, tags/health/docs 6, admin 5). They cover each filter, the distance radius, 12 per page, enquiry checks, the 5-per-hour limit, a query count limit (`django_assert_max_num_queries`), and hidden gyms. To prove they can fail, I broke the all-or-nothing seed, the hidden-gym rule and the price-overlap rule on purpose, and a test failed each time.
 
 **Known limits**
 
@@ -185,7 +185,7 @@ The search and filter rules are plain functions in `src/lib/`, tested on their o
 
 ## Tests
 
-`npm test` output from Task 2 (19 files, 245 tests; it is now 263 with the API tests, and the commands are above):
+`npm test` output from Task 2 (19 files, 245 tests; it is now 363 with the API, accounts and billing tests, and the commands are above):
 
 ```
  RUN  v5.1.0 C:/Users/hp/crepton/directory-app/frontend
