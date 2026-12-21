@@ -9,19 +9,19 @@ Status is updated as the work lands. Repos: `directory-app` (gym directory) and 
 
 | What the guide asks for | Where it will be | Status |
 |---|---|---|
-| Design role and one-sentence objective (who, feeling, action) | `frontend/DESIGN.md`, top | Not started |
-| Palette with hex codes and where each colour is used (60/30/10) | `frontend/DESIGN.md` > Colours; tokens in `frontend/src/index.css` | Not started |
-| Heading and body fonts by name, size scale, weights, line height, line length | `frontend/DESIGN.md` > Typography | Not started |
-| Layout style, max width, section order | `frontend/DESIGN.md` > Layout | Not started |
-| Spacing scale and space between sections | `frontend/DESIGN.md` > Spacing | Not started |
-| Shape rule: radius, borders, shadows, buttons, cards | `frontend/DESIGN.md` > Shape | Not started |
-| Image style; images sourced, cropped, WebP, clearly named, alt text written | `frontend/DESIGN.md` > Imagery; `CREDITS.md`; `frontend/public/images/` | Images already sourced and credited; style rules not started |
-| Motion: what moves, duration, easing, reduced motion respected | `frontend/DESIGN.md` > Motion; CSS | Not started |
-| Tone of copy with two example sentences | `frontend/DESIGN.md` > Tone | Not started |
-| Avoid list | `frontend/DESIGN.md` > Avoid | Not started |
-| One or two reference layouts, structure only | `frontend/DESIGN.md` > References | Not started |
-| Questions asked and answers given (step 5) | `prompts/` | Not started |
-| Screenshots at 1440, 768 and 390 px, before and after | `docs/screenshots/before/`, `docs/screenshots/after/` | Not started |
+| Design role and one-sentence objective (who, feeling, action) | `frontend/DESIGN.md`, top | Done (21 Dec, look B) |
+| Palette with hex codes and where each colour is used (60/30/10) | `frontend/DESIGN.md` > Colours; tokens in `frontend/src/index.css` | Done (21 Dec, look B) |
+| Heading and body fonts by name, size scale, weights, line height, line length | `frontend/DESIGN.md` > Typography | Done (21 Dec, look B) |
+| Layout style, max width, section order | `frontend/DESIGN.md` > Layout | Done (21 Dec, look B) |
+| Spacing scale and space between sections | `frontend/DESIGN.md` > Spacing | Done (21 Dec, look B) |
+| Shape rule: radius, borders, shadows, buttons, cards | `frontend/DESIGN.md` > Shape | Done (21 Dec, look B) |
+| Image style; images sourced, cropped, WebP, clearly named, alt text written | `frontend/DESIGN.md` > Imagery; `CREDITS.md`; `frontend/public/images/` | Images already sourced and credited; style rules in DESIGN.md > Imagery |
+| Motion: what moves, duration, easing, reduced motion respected | `frontend/DESIGN.md` > Motion; CSS | Done (21 Dec, look B) |
+| Tone of copy with two example sentences | `frontend/DESIGN.md` > Tone | Done (21 Dec, look B) |
+| Avoid list | `frontend/DESIGN.md` > Avoid | Done (21 Dec, look B) |
+| One or two reference layouts, structure only | `frontend/DESIGN.md` > References | Done (21 Dec, look B) |
+| Questions asked and answers given (step 5) | `prompts/` | Done (21 Dec, look B) |
+| Screenshots at 1440, 768 and 390 px, before and after | `docs/screenshots/before/`, `docs/screenshots/after/` | Before done (36 shots, light and dark); after to come |
 | Self-critique against DESIGN.md, fixes one at a time | `NOTES.md` > Design review; one commit per fix | Not started |
 
 ### Practice task (section 7, on `studio-landing`)
