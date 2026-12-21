@@ -30,7 +30,12 @@ const zips = [
   { zip: '00100', label: 'Nairobi CBD', lat: -1.2864, lng: 36.8172 },
 ];
 
-const names = () => screen.queryAllByRole('heading', { level: 2 }).map((h) => h.textContent);
+// Gym names: the h2s inside the results grid (the page has other h2s, like "Browse by area").
+const names = () =>
+  screen
+    .queryAllByRole('heading', { level: 2 })
+    .filter((h) => h.closest('.gym-grid'))
+    .map((h) => h.textContent);
 const type = (label, value) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
 // Type in the search box, then press Enter, which searches at once (no 0.3 s wait).
 const searchNow = (value) => {
@@ -103,11 +108,22 @@ describe('SearchPage search box waits for a pause (debounce, Dan picked 0.3 s)',
 });
 
 describe('SearchPage photos', () => {
-  it('has a top band with the headline; its photo is decorative (empty alt)', async () => {
+  it('has the headline, and area tiles that are real links with decorative photos', async () => {
     const { container } = show(<SearchPage />);
-    expect(screen.getByRole('heading', { level: 1, name: /find a gym in nairobi/i })).toBeTruthy();
-    expect(container.querySelector('.hero-photo').getAttribute('alt')).toBe('');
-    await screen.findByText('Alpha Gym');
+    expect(screen.getByRole('heading', { level: 1, name: /gyms near home or work/i })).toBeTruthy();
+    const tile = await screen.findByRole('link', { name: /kilimani\s*3 gyms/i });
+    expect(tile.getAttribute('href')).toBe('/?q=Kilimani');
+    expect(container.querySelector('.area-tile img').getAttribute('alt')).toBe('');
+  });
+
+  it('an area tile searches that area and is marked as the one you are in', async () => {
+    show(<SearchPage />);
+    fireEvent.click(await screen.findByRole('link', { name: /kilimani/i }));
+    await vi.waitFor(() => expect(window.location.search).toBe('?q=Kilimani'));
+    await vi.waitFor(() =>
+      expect(screen.getByRole('link', { name: /kilimani/i }).getAttribute('aria-current')).toBe('true'),
+    );
+    expect(names()).toEqual(['Beta Gym', 'Alpha Gym', 'Gamma Boxing']);
   });
 
   it('puts a lazy-loaded photo with alt text on every card', async () => {
@@ -461,7 +477,8 @@ describe('SearchPage Load more (Dan spec 2026-11-15: 12 a time, a new search goe
     loadMore();
     loadMore();
     expect(names()).toHaveLength(30);
-    expect(screen.getByText('30 gyms')).toBeTruthy();
+    // The result count, not the "30 gyms" under the area tile.
+    expect(screen.getByText('30 gyms', { selector: '.result-count' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /load more/i })).toBeNull();
   });
 

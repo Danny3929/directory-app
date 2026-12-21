@@ -7,6 +7,7 @@ import { gymImage, tagCounts } from '../lib/gymImage.js';
 import { tagLabel } from '../lib/tags.js';
 import { isOverBudget, priceRangeError, priceText } from '../lib/price.js';
 import GymCard from '../components/GymCard.jsx';
+import AreaRow from '../components/AreaRow.jsx';
 import { GymGridSkeleton } from '../components/Skeletons.jsx';
 
 const ZIP_LENGTH = 5;
@@ -156,32 +157,34 @@ export default function SearchPage({ favourites = [], onToggleFavourite }) {
   return (
     <main className="page">
       <title>Find a gym in Nairobi</title>
-      <header className="hero">
-        {/* Decorative: the headline says it all, so the photo has empty alt text. */}
-        <img className="hero-photo" src={`${import.meta.env.BASE_URL}images/hero.webp`} alt="" width="1600" height="640" fetchPriority="high" />
-        <div className="hero-text">
-          <h1>Find a gym in Nairobi</h1>
-          <p>Weights, classes, boxing and more, near you.</p>
-        </div>
+      <header className="intro">
+        <h1>Gyms near home or work, across Nairobi</h1>
+        <p className="lead">Monthly prices and what each gym offers, area by area.</p>
       </header>
 
+      {/* The one search box. Enter or the Search button searches at once (no 300 ms wait). */}
       <form
-        className="controls"
+        className="search-pill"
+        role="search"
         onSubmit={(e) => {
           e.preventDefault();
           searchNow(text);
         }}
       >
-        <div className="field">
-          <label htmlFor="q">Search gyms</label>
-          <input
-            id="q"
-            type="search"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder="Name or what they offer"
-          />
-        </div>
+        <label htmlFor="q" className="visually-hidden">Search gyms</label>
+        <input
+          id="q"
+          type="search"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="Try Westlands or yoga"
+        />
+        <button type="submit">Search</button>
+      </form>
+
+      {data.status === 'ready' && <AreaRow listings={data.listings} current={filters.q} />}
+
+      <div className="controls">
         <div className="field">
           <label htmlFor="zip">Your ZIP code</label>
           <input
@@ -282,7 +285,7 @@ export default function SearchPage({ favourites = [], onToggleFavourite }) {
             </ul>
           </fieldset>
         )}
-      </form>
+      </div>
 
       {data.status === 'ready' && zipIncomplete && (
         <p className="muted">ZIP codes have 5 digits.</p>
@@ -373,7 +376,7 @@ export default function SearchPage({ favourites = [], onToggleFavourite }) {
 
       {data.status === 'ready' && results.length > 0 && (
         <>
-          <p className="muted" aria-live="polite">
+          <p className="muted result-count" aria-live="polite">
             {hasMore ? `Showing ${shown.length} of ${results.length} gyms` : `${results.length} ${results.length === 1 ? 'gym' : 'gyms'}`}
           </p>
           <ul className="gym-grid" ref={gridRef}>
