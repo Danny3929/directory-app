@@ -1,55 +1,94 @@
-/* Design tokens: every colour, space and size used in App.css comes from here. */
+/* Design tokens from frontend/DESIGN.md (look B, "Neighbourhood guide").
+   Every colour, space, size, radius and timing in App.css comes from here. */
+
+/* Plus Jakarta Sans, one variable file for weights 200-800 (SIL OFL, licence in public/fonts/). */
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('/fonts/plus-jakarta-sans-latin-wght.woff2') format('woff2');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --space-xs: 4px;
   --space-sm: 8px;
+  --space-ms: 12px;
   --space-md: 16px;
   --space-lg: 24px;
   --space-xl: 32px;
+  --space-2xl: 48px;
+  --space-3xl: 64px;
 
+  --font-xs: 13px;
   --font-sm: 14px;
   --font-md: 16px;
   --font-lg: 20px;
-  --font-xl: 32px;
+  --font-xl: 28px;
+  --font-2xl: 40px;
 
-  --radius-sm: 6px;
-  --radius-md: 12px;
+  --weight-body: 400;
+  --weight-label: 600;
+  --weight-heading: 700;
 
-  --color-bg: #ffffff;
-  --color-surface: #f9fafb;
-  --color-text: #111827;
-  --color-muted: #4b5563;
-  --color-border: #9ca3af;
-  --color-accent: #1d4ed8;
-  --color-accent-text: #ffffff;
-  /* Search page top band: dark shade over the photo, white text (about 9:1 contrast). */
-  --color-hero-shade: rgba(17, 24, 39, 0.78);
-  --color-hero-text: #ffffff;
-  --color-warn: #78350f;
-  --color-warn-bg: #fffbeb;
-  --color-danger: #991b1b;
-  --color-danger-bg: #fef2f2;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-full: 9999px;
 
+  /* The only shadow in the site: under the search pill. */
+  --shadow-search: 0 1px 2px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(0, 0, 0, 0.08);
+
+  --motion-duration: 250ms;
+  --motion-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+
+  --measure: 68ch;
   --target-size: 44px;
+  --field-height: 48px;
 
-  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  /* 60 % */
+  --color-bg: #ffffff;
+  --color-surface: #f7f7f7;
+  /* 30 % */
+  --color-text: #222222;
+  --color-muted: #6a6a6a;
+  --color-hairline: #dddddd;
+  --color-border: #8a8a8a;
+  /* 10 %: jacaranda, only on things that can be pressed */
+  --color-accent: #6b3fa0;
+  --color-accent-hover: #57318a;
+  --color-accent-text: #ffffff;
+  --color-accent-soft: #f4effa;
+  --color-accent-soft-text: #4a2a73;
+  /* Meaning colours, always with words */
+  --color-warn: #8a5a00;
+  --color-danger: #c13515;
+  --color-scrim: rgba(0, 0, 0, 0.5);
+
+  font-family: 'Plus Jakarta Sans', system-ui, 'Segoe UI', Roboto, sans-serif;
   font-size: var(--font-md);
+  font-weight: var(--weight-body);
   line-height: 1.5;
   color-scheme: light dark;
+  -webkit-font-smoothing: antialiased;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-bg: #111827;
-    --color-surface: #1f2937;
-    --color-text: #f3f4f6;
-    --color-muted: #d1d5db;
-    --color-border: #6b7280;
-    --color-accent: #93c5fd;
-    --color-accent-text: #0b1220;
-    --color-warn: #fcd34d;
-    --color-warn-bg: #2a2110;
-    --color-danger: #fca5a5;
-    --color-danger-bg: #2a1215;
+    --color-bg: #161419;
+    --color-surface: #211e26;
+    --color-text: #f2f0f5;
+    --color-muted: #b4adbd;
+    --color-hairline: #3a3540;
+    --color-border: #857d8f;
+    --color-accent: #c9aef0;
+    --color-accent-hover: #dcc9f6;
+    --color-accent-text: #161419;
+    --color-accent-soft: #2a2236;
+    --color-accent-soft-text: #e3d6f7;
+    --color-warn: #f0c060;
+    --color-danger: #ff9b85;
+    --color-scrim: rgba(0, 0, 0, 0.7);
+    --shadow-search: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(0, 0, 0, 0.4);
   }
 }
 
@@ -68,4 +107,15 @@ body {
 :focus-visible {
   outline: 3px solid var(--color-accent);
   outline-offset: 2px;
+}
+
+/* Visitors who asked for less motion get none. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

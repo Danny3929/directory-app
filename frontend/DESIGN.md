@@ -37,7 +37,7 @@ typography:
   weights: { body: 400, label: 600, heading: 700 }
   line-height: { body: 1.5, heading: 1.15 }
   measure: 68ch
-spacing: { 2xs: 4px, xs: 8px, sm: 12px, md: 16px, lg: 24px, xl: 32px, 2xl: 48px, 3xl: 64px }
+spacing: { xs: 4px, sm: 8px, ms: 12px, md: 16px, lg: 24px, xl: 32px, 2xl: 48px, 3xl: 64px }
 rounded: { sm: 8px, md: 14px, full: 9999px }
 shadow:
   search: "0 1px 2px rgba(0,0,0,.08), 0 4px 12px rgba(0,0,0,.08)"  # the only shadow
@@ -90,7 +90,7 @@ Rules: the accent is never decorative (no purple headings, no purple backgrounds
 
 ## Spacing
 
-4 / 8 / 12 / 16 / 24 / 32 / 48 / 64 px (`--space-2xs` to `--space-3xl`). 16 px between cards, 24 px inside groups, 48 px between page sections (64 px on laptop).
+4 / 8 / 12 / 16 / 24 / 32 / 48 / 64 px (`--space-xs` to `--space-3xl`). 16 px between cards, 24 px inside groups, 48 px between page sections (64 px on laptop).
 
 ## Shape
 
