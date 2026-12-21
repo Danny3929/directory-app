@@ -482,7 +482,7 @@ button.danger {
     grid-column: 1 / -1;
   }
 
-  .tag-chips {
+  .field-tags .tag-chips {
     flex-wrap: nowrap;
     margin: 0 calc(-1 * var(--page-pad));
     padding: 0 var(--page-pad) var(--space-xs);
