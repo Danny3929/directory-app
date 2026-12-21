@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Three directions for the gym directory</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Public+Sans:wght@400;600&family=Plus+Jakarta+Sans:wght@400;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500&display=swap">
+<style>
+  body{margin:0;padding:32px;background:#d9d9d9;font-family:system-ui;display:flex;gap:32px;align-items:flex-start}
+  .col{width:390px}
+  .label{font:700 22px system-ui;margin:0 0 4px}
+  .sub{font:14px system-ui;margin:0 0 12px;color:#333}
+  .phone{width:390px;height:760px;overflow:hidden;border:1px solid #999}
+  img{display:block;width:100%;object-fit:cover}
+  .cards{display:grid;gap:12px;padding:0 16px}
+  .card img{height:120px}
+  .card h3{margin:8px 0 2px}
+  .card p{margin:0}
+  .chips{display:flex;gap:8px;padding:12px 16px;overflow:hidden;white-space:nowrap}
+  .chip{padding:8px 14px;font-size:14px}
+
+  /* A: Training floor (Nike discipline) */
+  .a{background:#fff;color:#111;font-family:'Public Sans'}
+  .a .hero{position:relative}.a .hero img{height:300px;filter:brightness(.5)}
+  .a .hero h1{position:absolute;left:16px;bottom:56px;margin:0;color:#fff;font:800 40px/1 'Archivo';letter-spacing:-1px;max-width:300px}
+  .a .search{position:absolute;left:16px;right:16px;bottom:-24px;display:flex;background:#fff;border:1px solid #111}
+  .a .search span{flex:1;padding:14px;color:#707072}.a .search b{background:#0B6E4F;color:#fff;padding:14px 18px;font-weight:600}
+  .a .chips{margin-top:36px}.a .chip{border:1px solid #cacacb;border-radius:999px}.a .chip.on{background:#111;color:#fff;border-color:#111}
+  .a .card{border-top:1px solid #111;padding-top:10px}.a .card h3{font:800 18px 'Archivo'}.a .card p{color:#4b4b4d;font-size:14px}
+  .a .cards{grid-template-columns:1fr 1fr}.a .card.big{grid-column:span 2}.a .card.big img{height:150px}
+
+  /* B: Neighbourhood guide (Airbnb warmth, jacaranda accent) */
+  .b{background:#fff;color:#222;font-family:'Plus Jakarta Sans'}
+  .b .top{padding:20px 16px 8px}.b h1{font:700 30px/1.15 'Plus Jakarta Sans';margin:0 0 14px;letter-spacing:-.5px}
+  .b .search{display:flex;align-items:center;border:1px solid #ddd;border-radius:999px;padding:6px 6px 6px 18px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+  .b .search span{flex:1;color:#6a6a6a}.b .search b{background:#6B3FA0;color:#fff;border-radius:999px;padding:10px 16px;font-weight:600}
+  .b .areas{display:flex;gap:10px;padding:12px 16px;overflow:hidden}
+  .b .area{flex:0 0 108px;font-size:13px;font-weight:600}.b .area img{height:72px;border-radius:12px;margin-bottom:4px}
+  .b .chip{border:1px solid #ddd;border-radius:999px}.b .chip.on{border-color:#222;background:#f7f3fb;color:#4a2a73}
+  .b .card img{height:150px;border-radius:14px}.b .card h3{font:600 16px 'Plus Jakarta Sans'}.b .card p{color:#6a6a6a;font-size:14px}
+
+  /* C: Evening session (Oura calm, dark first) */
+  .c{background:#14171F;color:#ECEAE6;font-family:'Inter'}
+  .c .top{padding:24px 16px 12px}.c h1{font:500 34px/1.1 'Fraunces';margin:0 0 6px}
+  .c .lead{color:#A9ADB6;font-size:15px;margin:0 0 16px}
+  .c .search{display:flex;border:1px solid #3A3F4B;border-radius:8px}
+  .c .search span{flex:1;padding:13px;color:#8B909B}.c .search b{background:#F28C52;color:#14171F;padding:13px 16px;font-weight:500;border-radius:0 7px 7px 0}
+  .c .chip{border:1px solid #3A3F4B;border-radius:8px;color:#C8CBD2}.c .chip.on{border-color:#F28C52;color:#F28C52}
+  .c .card{display:grid;grid-template-columns:120px 1fr;gap:12px;background:#1C2029;border-radius:8px;overflow:hidden}
+  .c .card img{height:100%;min-height:96px}.c .card h3{font:600 17px 'Fraunces';margin-top:12px}.c .card p{color:#A9ADB6;font-size:13px}
+</style></head><body>
+
+<div class="col"><p class="label">A · Training floor</p><p class="sub">Bold, sharp, high contrast. Big photo, heavy headline, one green.</p>
+<div class="phone a">
+  <div class="hero"><img src="../../frontend/public/images/hero.webp" alt=""><h1>Find your gym in Nairobi</h1>
+  <div class="search"><span>Area or gym name</span><b>Search</b></div></div>
+  <div class="chips"><span class="chip on">Weights</span><span class="chip">Classes</span><span class="chip">Boxing</span><span class="chip">Yoga</span></div>
+  <div class="cards">
+    <div class="card big"><img src="../../frontend/public/images/weights.webp" alt=""><h3>Iron Works Kilimani</h3><p>Kilimani · Ksh 4,500/month</p></div>
+    <div class="card"><img src="../../frontend/public/images/boxing.webp" alt=""><h3>Ringside</h3><p>Westlands</p></div>
+    <div class="card"><img src="../../frontend/public/images/yoga.webp" alt=""><h3>Still Point</h3><p>Lavington</p></div>
+  </div></div></div>
+
+<div class="col"><p class="label">B · Neighbourhood guide ★</p><p class="sub">Warm and friendly. Browse by area, rounded, jacaranda purple.</p>
+<div class="phone b">
+  <div class="top"><h1>Gyms near home or work, across Nairobi</h1>
+  <div class="search"><span>Try Westlands or yoga</span><b>Search</b></div></div>
+  <div class="areas">
+    <div class="area"><img src="../../frontend/public/images/cardio.webp" alt="">Westlands</div>
+    <div class="area"><img src="../../frontend/public/images/classes.webp" alt="">Kilimani</div>
+    <div class="area"><img src="../../frontend/public/images/outdoor.webp" alt="">Karen</div>
+  </div>
+  <div class="chips"><span class="chip on">Classes</span><span class="chip">Beginner</span><span class="chip">Early hours</span></div>
+  <div class="cards"><div class="card"><img src="../../frontend/public/images/personal-training.webp" alt=""><h3>Iron Works Kilimani</h3><p>Kilimani · from Ksh 4,500 a month</p></div></div>
+</div></div>
+
+<div class="col"><p class="label">C · Evening session</p><p class="sub">Dark and calm. Serif headings, list layout, sunset orange.</p>
+<div class="phone c">
+  <div class="top"><h1>A gym that fits your day</h1><p class="lead">45 gyms across Nairobi, with prices and hours.</p>
+  <div class="search"><span>Area or gym name</span><b>Search</b></div></div>
+  <div class="chips"><span class="chip on">Open early</span><span class="chip">Yoga</span><span class="chip">Weights</span></div>
+  <div class="cards">
+    <div class="card"><img src="../../frontend/public/images/yoga.webp" alt=""><div><h3>Still Point</h3><p>Lavington · from Ksh 3,000</p></div></div>
+    <div class="card"><img src="../../frontend/public/images/spin-1.webp" alt=""><div><h3>Cadence Spin</h3><p>Westlands · from Ksh 5,000</p></div></div>
+    <div class="card"><img src="../../frontend/public/images/weights.webp" alt=""><div><h3>Iron Works</h3><p>Kilimani · from Ksh 4,500</p></div></div>
+  </div></div></div>
+</body></html>
