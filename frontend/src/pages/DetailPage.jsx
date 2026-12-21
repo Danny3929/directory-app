@@ -100,37 +100,39 @@ export default function DetailPage({ slug, favourites = [], onToggleFavourite })
       )}
 
       {status === 'ready' && (
-        <article className="detail">
-          <div className="card-top">
-            <h1>{gym.name}</h1>
-            {gym.isFeatured && <span className="badge">Featured</span>}
-            {onToggleFavourite && (
-              <FavouriteButton
-                gymName={gym.name}
-                isFavourite={favourites.includes(gym.id)}
-                onToggle={() => onToggleFavourite(gym.id)}
-              />
+        // Laptop: the gym on the left, the enquiry form beside it. Phone: one column.
+        <div className="detail-layout">
+          <article className="detail">
+            <div className="detail-head">
+              <h1>{gym.name}</h1>
+              {gym.isFeatured && <span className="badge">Featured</span>}
+              {onToggleFavourite && (
+                <FavouriteButton
+                  gymName={gym.name}
+                  isFavourite={favourites.includes(gym.id)}
+                  onToggle={() => onToggleFavourite(gym.id)}
+                />
+              )}
+            </div>
+            <p className="muted detail-place">
+              {gym.address}, {gym.area}, {gym.city}
+            </p>
+            <PhotoGallery photos={photos} gymName={gym.name} />
+            <p className="detail-price">
+              <span>{formatPrice(gym)} a month</span>
+            </p>
+            <p className="detail-text">{gym.description}</p>
+            {gym.tags?.length > 0 && (
+              <ul className="tags" aria-label="Tags">
+                {gym.tags.map((tag) => (
+                  <li key={tag}>{tag}</li>
+                ))}
+              </ul>
             )}
-          </div>
-          <PhotoGallery photos={photos} gymName={gym.name} />
-          <p className="muted">
-            {gym.address}, {gym.area}, {gym.city}
-          </p>
-          <p className="card-facts">
-            <span>{formatPrice(gym)} a month</span>
-          </p>
-          <p>{gym.description}</p>
-          {gym.tags?.length > 0 && (
-            <ul className="tags" aria-label="Tags">
-              {gym.tags.map((tag) => (
-                <li key={tag}>{tag}</li>
-              ))}
-            </ul>
-          )}
-        </article>
+          </article>
+          <EnquiryForm key={slug} slug={slug} gymName={gym.name} />
+        </div>
       )}
-
-      {status === 'ready' && <EnquiryForm key={slug} slug={slug} gymName={gym.name} />}
 
       {/* Shown while loading or failed; hidden only once we know there are none. */}
       {status === 'ready' && (similar.status !== 'ready' || similar.gyms.length > 0) && (
