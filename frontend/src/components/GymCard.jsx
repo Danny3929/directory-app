@@ -17,22 +17,25 @@ export default function GymCard({ gym, image, overBudget = null, isFavourite = f
 
   return (
     <li className="card">
-      {image && (
-        // width/height reserve the space before the photo loads, so the list does not jump.
-        <img className="card-photo" src={image.src} alt={image.alt} width="960" height="540" loading="lazy" decoding="async" />
-      )}
+      {/* The photo with the Featured label and the heart on top of it. */}
+      <div className={image ? 'card-media' : 'card-media card-media-empty'}>
+        {image && (
+          // width/height reserve the space before the photo loads, so the list does not jump.
+          <img className="card-photo" src={image.src} alt={image.alt} width="960" height="540" loading="lazy" decoding="async" />
+        )}
+        {gym.isFeatured && <span className="badge">Featured</span>}
+        {onToggleFavourite && (
+          <FavouriteButton gymName={gym.name} isFavourite={isFavourite} onToggle={onToggleFavourite} />
+        )}
+      </div>
       <div className="card-top">
         <Heading>
           <Link to={gymPath(gym.slug)} state={{ from: from ?? here.pathname + here.search }}>
             {gym.name}
           </Link>
         </Heading>
-        {gym.isFeatured && <span className="badge">Featured</span>}
-        {onToggleFavourite && (
-          <FavouriteButton gymName={gym.name} isFavourite={isFavourite} onToggle={onToggleFavourite} />
-        )}
       </div>
-      <p className="muted">
+      <p className="muted card-place">
         {gym.address}, {gym.area}, {gym.city}
       </p>
       <p className="card-facts">
@@ -41,7 +44,7 @@ export default function GymCard({ gym, image, overBudget = null, isFavourite = f
         {overBudget != null && <span className="price-note">Some plans over Ksh {formatKsh(overBudget)}</span>}
         {hasDistance && <span>{gym.distanceKm.toFixed(2)} km away</span>}
       </p>
-      <p>{gym.description}</p>
+      <p className="card-text">{gym.description}</p>
       {gym.tags?.length > 0 && (
         <ul className="tags" aria-label="Tags">
           {gym.tags.map((tag) => (

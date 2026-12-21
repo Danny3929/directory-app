@@ -36,14 +36,21 @@ export default function App() {
 
   return (
     <>
-      {/* NavLink adds aria-current="page" to the link for the page you are on. */}
-      <nav className="site-nav" aria-label="Main">
-        <NavLink to="/" end>
-          Find a gym
-        </NavLink>
-        <NavLink to="/favourites">Saved gyms ({favourites.length})</NavLink>
-        <AccountLinks />
-      </nav>
+      <header className="site-header">
+        <div className="site-header-inner">
+          <Link className="brand" to="/">
+            Nairobi Gyms
+          </Link>
+          {/* NavLink adds aria-current="page" to the link for the page you are on. */}
+          <nav className="site-nav" aria-label="Main">
+            <NavLink to="/" end>
+              Find a gym
+            </NavLink>
+            <NavLink to="/favourites">Saved gyms ({favourites.length})</NavLink>
+            <AccountLinks />
+          </nav>
+        </div>
+      </header>
       <Routes>
         <Route path="/" element={<SearchPage favourites={favourites} onToggleFavourite={toggle} />} />
         <Route path="/listing/:slug" element={<DetailRoute favourites={favourites} onToggleFavourite={toggle} />} />
