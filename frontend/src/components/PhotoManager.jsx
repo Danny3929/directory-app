@@ -77,7 +77,7 @@ export default function PhotoManager({ gymId, initial }) {
       {photos.length === 0 && <p>No photos yet.</p>}
       <ul className="photo-list">
         {photos.map((photo, i) => (
-          <li key={photo.id}>
+          <li key={photo.id} className="photo-tile">
             <img src={photoSrc(photo)} alt={photo.alt_text || `Photo ${i + 1} of this gym`} width="160" height="120" />
             <button type="button" onClick={() => setAsking({ id: photo.id, n: i + 1 })} disabled={busy}>
               Remove<span className="sr-only"> photo {i + 1}</span>
@@ -86,7 +86,7 @@ export default function PhotoManager({ gymId, initial }) {
         ))}
       </ul>
 
-      <div className="field">
+      <div className="field photo-pick">
         <label htmlFor={`${id}-file`}>Add a photo (JPEG, PNG or WebP, up to 2 MB)</label>
         <input id={`${id}-file`} type="file" accept="image/jpeg,image/png,image/webp" onChange={choose} disabled={busy || photos.length >= MAX_PHOTOS} />
       </div>
@@ -97,8 +97,10 @@ export default function PhotoManager({ gymId, initial }) {
             <label htmlFor={`${id}-alt`}>Describe the photo (optional, for screen readers)</label>
             <input id={`${id}-alt`} type="text" maxLength={200} value={alt} onChange={(e) => setAlt(e.target.value)} />
           </div>
-          <button type="button" onClick={upload} disabled={busy}>{busy ? 'Uploading…' : 'Upload photo'}</button>
-          <button type="button" onClick={() => setChosen(null)} disabled={busy}>Cancel</button>
+          <div className="row-actions">
+            <button type="button" className="button-primary" onClick={upload} disabled={busy}>{busy ? 'Uploading…' : 'Upload photo'}</button>
+            <button type="button" onClick={() => setChosen(null)} disabled={busy}>Cancel</button>
+          </div>
         </div>
       )}
       {error && <div className="notice notice-error" role="alert"><p>{error}</p></div>}

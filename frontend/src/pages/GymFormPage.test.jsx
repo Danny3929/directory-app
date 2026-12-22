@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../api/listings.js';
@@ -49,6 +49,17 @@ describe('GymFormPage', () => {
     expect(screen.getByLabelText('Gym name').getAttribute('aria-invalid')).toBe('true');
     expect(document.activeElement).toBe(screen.getByLabelText('Gym name'));
     expect(createMyGym).not.toHaveBeenCalled();
+  });
+
+  it('groups the boxes under named sections, so a screen reader hears where each box belongs', async () => {
+    mount('/dashboard/new');
+    const where = screen.getByRole('group', { name: 'Where it is' });
+    expect(within(where).getByLabelText('Street address')).toBeTruthy();
+    expect(within(where).getByLabelText('Latitude')).toBeTruthy();
+    const price = screen.getByRole('group', { name: 'Monthly price' });
+    expect(within(price).getByLabelText('Highest monthly price (KSh)')).toBeTruthy();
+    expect(within(screen.getByRole('group', { name: 'About the gym' })).getByLabelText('Gym name')).toBeTruthy();
+    expect(within(await screen.findByRole('group', { name: 'Tags' })).getByLabelText('Yoga')).toBeTruthy();
   });
 
   it('creates a gym with numbers as numbers and chosen tags, then returns to the list', async () => {

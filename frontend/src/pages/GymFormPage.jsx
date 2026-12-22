@@ -8,13 +8,11 @@ import { EMPTY_GYM, fromGym, gymErrors, toPayload } from '../lib/gymForm.js';
 // Same pattern as the other forms: our checks after the first submit, then the
 // server's answer, which is the one that counts.
 const ORDER = ['name', 'description', 'address', 'area', 'city', 'zip_code', 'latitude', 'longitude', 'price_min', 'price_max'];
-const TEXT_BOXES = [
+const PLACE_BOXES = [
   ['address', 'Street address'], ['area', 'Area (optional)'], ['city', 'City'], ['zip_code', 'ZIP code'],
 ];
-const NUMBER_BOXES = [
-  ['latitude', 'Latitude', 'any'], ['longitude', 'Longitude', 'any'],
-  ['price_min', 'Lowest monthly price (KSh)', '1'], ['price_max', 'Highest monthly price (KSh)', '1'],
-];
+const MAP_BOXES = [['latitude', 'Latitude', 'any'], ['longitude', 'Longitude', 'any']];
+const PRICE_BOXES = [['price_min', 'Lowest monthly price (KSh)', '1'], ['price_max', 'Highest monthly price (KSh)', '1']];
 
 export default function GymFormPage() {
   const { id } = useParams(); // undefined when creating
@@ -100,12 +98,19 @@ export default function GymFormPage() {
       {errorText(box)}
     </div>
   );
+  const numberField = ([box, label, step]) => (
+    <div className="field" key={box}>
+      <label htmlFor={`${formId}-${box}`}>{label}</label>
+      <input type="number" inputMode="decimal" step={step} {...props(box)} />
+      {errorText(box)}
+    </div>
+  );
 
   const title = editing ? 'Edit gym' : 'Add a gym';
   const showBanner = serverError?.message && !Object.values(serverError.fields).some(Boolean);
 
   if (load.status === 'loading') {
-    return <main className="page"><p role="status">Loading your gym…</p></main>;
+    return <main className="page"><p role="status" className="hint">Loading your gym…</p></main>;
   }
   if (load.status === 'error') {
     return (
@@ -117,47 +122,58 @@ export default function GymFormPage() {
   }
 
   return (
-    <main className="page auth">
+    <main className="page owner-form-page">
       <title>{`${title} | Nairobi gyms`}</title>
       <Link className="back-link" to="/dashboard">← Back to my gyms</Link>
       <h1>{title}</h1>
-      {!editing && <p>New gyms are reviewed by an admin before they appear in search.</p>}
+      {!editing && <p className="hint page-intro">New gyms are reviewed by an admin before they appear in search.</p>}
       {showBanner && (
         <div className="notice notice-error" role="alert" tabIndex={-1} ref={(el) => el?.focus()}>
           <p>{serverError.message}</p>
         </div>
       )}
-      <form onSubmit={submit} noValidate>
-        {textField(['name', 'Gym name'])}
-        <div className="field">
-          <label htmlFor={`${formId}-description`}>Description</label>
-          <textarea rows={5} {...props('description')} />
-          {errorText('description')}
-        </div>
-        {TEXT_BOXES.map(textField)}
-        {NUMBER_BOXES.map(([box, label, step]) => (
-          <div className="field" key={box}>
-            <label htmlFor={`${formId}-${box}`}>{label}</label>
-            <input type="number" inputMode="decimal" step={step} {...props(box)} />
-            {errorText(box)}
+      {/* Grouped like a visitor reads a gym page: what it is, where, how much, what it offers. */}
+      <form className="owner-form" onSubmit={submit} noValidate>
+        <fieldset className="form-section">
+          <legend>About the gym</legend>
+          {textField(['name', 'Gym name'])}
+          <div className="field">
+            <label htmlFor={`${formId}-description`}>Description</label>
+            <textarea rows={5} {...props('description')} />
+            {errorText('description')}
           </div>
-        ))}
+        </fieldset>
+        <fieldset className="form-section">
+          <legend>Where it is</legend>
+          <div className="form-pair">{PLACE_BOXES.map(textField)}</div>
+          <p className="hint">Latitude and longitude let visitors find the gym when they search by distance.</p>
+          <div className="form-pair">{MAP_BOXES.map(numberField)}</div>
+        </fieldset>
+        <fieldset className="form-section">
+          <legend>Monthly price</legend>
+          <div className="form-pair">{PRICE_BOXES.map(numberField)}</div>
+        </fieldset>
         {tags.length > 0 && (
-          <fieldset className="field">
+          <fieldset className="form-section">
             <legend>Tags</legend>
-            {tags.map((tag) => (
-              <label key={tag.slug} className="check">
-                <input type="checkbox" checked={values.tags.includes(tag.slug)} onChange={() => toggleTag(tag.slug)} />
-                {tag.name}
-              </label>
-            ))}
+            <p className="hint">Pick what the gym offers. Visitors filter by these.</p>
+            <div className="tag-ticks">
+              {tags.map((tag) => (
+                <label key={tag.slug} className="check">
+                  <input type="checkbox" checked={values.tags.includes(tag.slug)} onChange={() => toggleTag(tag.slug)} />
+                  {tag.name}
+                </label>
+              ))}
+            </div>
             {errorText('tags')}
           </fieldset>
         )}
-        <button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save gym'}</button>
+        <div className="form-actions">
+          <button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save gym'}</button>
+        </div>
       </form>
       {/* Photos are separate from the form: they upload on their own, and need the gym to exist. */}
-      {editing ? <PhotoManager gymId={id} initial={photos} /> : <p>Save the gym first, then edit it to add photos.</p>}
+      {editing ? <PhotoManager gymId={id} initial={photos} /> : <p className="hint photos-later">Save the gym first, then edit it to add photos.</p>}
     </main>
   );
 }
