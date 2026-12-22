@@ -110,7 +110,8 @@ Rules: the accent is never decorative (no purple headings, no purple backgrounds
 
 - 250 ms ease-out on hover (photo zooms to 1.03 inside its frame, links underline), on chip press and on Load more (new cards fade in).
 - Skeletons pulse while loading.
-- `prefers-reduced-motion: reduce` turns all of it off.
+- Photo zoom only on devices that can hover (`hover: hover`), so a tap on a phone never leaves a photo stuck zoomed.
+- `prefers-reduced-motion: reduce` turns all of it off: no zoom, no press shrink, no fade or slide, no smooth scrolling. Guarded by `src/motion.test.js`.
 
 ## Tone
 

@@ -300,3 +300,10 @@ Still unwritten: why the first real-browser save failed when 169 tests passed (a
 - Local database was missing the billing table (migration never run); applied `migrate` locally.
 - Login rate limit (10 an hour) blocked my screenshot script after a few runs, which shows the limit works. Fixed on my side by logging in once and reusing the cookies.
 - 1 new test (form groups) and 1 new check (billing empty state links to My gyms); both failed when the feature was removed. 375 tests pass, lint clean apart from the old AuthContext warning.
+
+## Slice notes: motion, design refresh step 17 (2026-12-22)
+- Most motion from DESIGN.md was already in (250 ms ease-out hovers, card fade-in, skeleton pulse, chip and button press, a global reduced-motion rule). Checked it in headless Chrome with `prefers-reduced-motion: reduce` emulated, reading which hover/press rules still apply.
+- Accessibility bug found: with reduced motion on, the global rule only shortened timings to 0.01 ms, so the photo zoom (1.03), the button press shrink (0.97) still happened, just as a jump. Fix: those rules now sit inside `@media (prefers-reduced-motion: no-preference)`. After the fix the check lists no moving rules under reduced motion; with normal motion all three still work.
+- Phone bug: photo zoom was a plain `:hover`, and a tap on a phone counts as hover, so a photo could stay zoomed. The zoom now also needs `(hover: hover)`. Not checked on a real phone: headless phone emulation still reports hover, so this is checked by the rule condition, not by tapping.
+- Smooth scrolling is also switched off for reduced motion (`scroll-behavior: auto`).
+- New `src/motion.test.js` (3 tests) reads the stylesheets, since jsdom cannot apply media queries. All 3 failed on the old stylesheets. 378 tests pass, lint clean apart from the old AuthContext warning.
