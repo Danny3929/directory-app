@@ -58,7 +58,7 @@ Status is updated as the work lands. Repos: `directory-app` (gym directory) and 
 
 | What the guide asks for | Where it will be | Status |
 |---|---|---|
-| Keep the title pattern; same head, robots and sitemap checks | `studio-landing` head, `public/` | Not started |
+| Keep the title pattern; same head, robots and sitemap checks | `studio-landing` head, `public/` | Done on branch `seo-share-tags` (`8f6a390`, `dafab17`, `64fcbbf`): title and description kept; canonical, share tags, share picture of the real hero, sitemap.xml, robots sitemap line; `npm run check:seo` checks the build. Deploys with step 36 |
 | Search Console property, verify, submit sitemap | `studio-landing/NOTES.md` | Not started |
 
 ## Not in scope yet
