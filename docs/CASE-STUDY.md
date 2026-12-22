@@ -1,6 +1,6 @@
 # Case study: Nairobi Gyms
 
-**Live site:** https://directory-app-gtyc.vercel.app · **Live API:** https://directory-api-pbs2.onrender.com/api/v1/health/ · **Code:** this repo · **Demo video:** _added in the next step_
+**Live site:** https://directory-app-gtyc.vercel.app · **Live API:** https://directory-api-pbs2.onrender.com/api/v1/health/ · **Code:** this repo · **Demo video:** [demo.mp4](demo.mp4)
 
 Dan's Crepton Tech trial, Tasks 2 to 5. Built with an AI assistant (Moss, running Claude). Dan made the product and design choices, and the AI wrote most of the code and these notes. The decisions below are Dan's, and where his own words were recorded they are quoted.
 

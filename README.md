@@ -6,7 +6,7 @@ A searchable directory of gyms in and around Nairobi. You can search by name, fi
 
 This is Tasks 2 and 3 of my Crepton Tech trial (Directory Search UI, then Django REST API). The React frontend in `frontend/` reads its gyms from a Django REST API in `backend/`. The gym data started as a local JSON file and is now loaded into the database with `seed_listings`.
 
-**Case study:** [docs/CASE-STUDY.md](docs/CASE-STUDY.md) · **Architecture diagram:** [docs/architecture.svg](docs/architecture.svg) · **Demo video:** coming next
+**Case study:** [docs/CASE-STUDY.md](docs/CASE-STUDY.md) · **Architecture diagram:** [docs/architecture.svg](docs/architecture.svg) · **Demo video (2 min, captioned):** [docs/demo.mp4](docs/demo.mp4) ([captions as text](docs/demo-captions.srt))
 
 **Live site:** https://directory-app-gtyc.vercel.app (the API is proxied through `/api`, so login cookies stay same-site). The first request after a quiet spell can take about 50 seconds because the free Render instance sleeps.
 
