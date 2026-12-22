@@ -167,15 +167,39 @@ a:hover {
   overflow-wrap: anywhere;
 }
 
-/* Phones: brand on its own line, the links under it and starting at the edge. */
+/* Phones: brand on its own line, the links under it on ONE row that scrolls
+   sideways (like the area row), so an owner's bar is two rows, not four.
+   The email is hidden from sight only; screen readers still hear who is logged in. */
 @media (max-width: 599px) {
   .site-nav {
     flex-basis: 100%;
+    flex-wrap: nowrap;
+    min-width: 0;
+    /* Holds the hidden email, so it cannot widen the page past the screen. */
+    position: relative;
     margin-left: calc(-1 * var(--space-sm));
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .site-nav > a,
+  .nav-account > * {
+    flex-shrink: 0;
+    white-space: nowrap;
   }
 
   .nav-account {
+    flex-wrap: nowrap;
     margin-left: 0;
+  }
+
+  .nav-user {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 
