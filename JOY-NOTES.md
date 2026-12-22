@@ -45,7 +45,7 @@ Status is updated as the work lands. Repos: `directory-app` (gym directory) and 
 | Production address, not the long random one | README links point at the production address only | Not started |
 | Pages drawn by JavaScript: check rendered page, real `<a href>` links | URL Inspection notes in `NOTES.md`; link audit | Not started |
 | robots.txt and sitemap.xml with every gym page | `frontend/public/` (sitemap generated from the gym data) | Not started |
-| Canonical and Open Graph tags, share image | Per-route head tags; `frontend/public/og/` | Not started |
+| Canonical and Open Graph tags, share image | `frontend/index.html`, `components/PageMeta.jsx`, `frontend/public/share.jpg` | Done (`de8c867`, `4d55211`): one canonical and a full Open Graph set on every page; filtered searches point at `/`. 1200 x 630 share picture in the brief's look. WhatsApp and Facebook skip JavaScript, so they show the site-wide preview for every link; Google sees each page's own. Checked by tests and in real Chrome |
 | One h1 per page, logical headings | Checked per page, findings in `NOTES.md` | Not started |
 | Not-found view marked noindex | `NotFound` page | Not started |
 | Structured data (LocalBusiness on gym pages), Rich Results Test | Gym detail page; result in `NOTES.md` | Not started |
