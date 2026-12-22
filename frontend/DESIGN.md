@@ -85,7 +85,7 @@ Rules: the accent is never decorative (no purple headings, no purple backgrounds
 - Max width 1200 px, centred; side padding 16 px on phone, 24 px from 768 px, 32 px from 1100 px.
 - Search page order: top bar, headline with one-line tagline, pill search, "Browse by area" photo row, filters, result count, gym grid, Load more.
 - Gym grid: 1 column on phone, 2 at 720 px, 3 at 1100 px. Photo on top, text under it, no card box.
-- Detail page: photo gallery first, then name, area and price, the facts, then the enquiry form. On laptop the enquiry form sits in a right column (about one third) next to the facts.
+- Detail page: name and address first (the h1 is the first thing a screen reader or phone user meets), then the photo gallery, price, description and tags, then the enquiry form. (Corrected in step 20: the first draft said gallery first; the built order reads better.) On laptop the enquiry form sits in a right column (about one third) next to the facts.
 - Owner pages: same top bar; simple stacked sections with headings and tables, no decoration.
 
 ## Spacing
@@ -121,7 +121,7 @@ Warm and plain, like a friend who knows the area. Short sentences, real numbers,
 
 ## Components
 
-- **Top bar:** 64 px, wordmark "Nairobi Gyms" left, text links right; the current page is ink with a 2 px underline (not colour alone). A hairline under it.
+- **Top bar:** 64 px, wordmark "Nairobi Gyms" left, text links right; the current page is ink with a 2 px underline (not colour alone). A hairline under it. Under 600 px: wordmark on one row, links on a second row that scrolls sideways; the owner's email is hidden from sight but still read out (guarded by `src/header.test.js`).
 - **Pill search:** white, full radius, the one shadow, input plus a round accent Search button.
 - **Area tile:** square photo (14 px radius), area name (600) and "7 gyms" under it. A real link to `/?q=<area>`.
 - **Filter chip:** pill, 1 px border. Chosen = accent-soft fill, ink border, tick before the label.

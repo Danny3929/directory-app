@@ -315,3 +315,13 @@ Still unwritten: why the first real-browser save failed when 169 tests passed (a
 - Not a bug: the "Within" distance box has a faint edge while it is switched off (no ZIP yet). WCAG exempts switched-off controls; its text passes and the hint under it says why.
 - Checked by hand, because the script cannot see photos: the "Featured" badge and the heart button sit on their own solid disc, so they keep 15.9:1 whatever the photo.
 - The known flaky EnquiryForm timeout came back once in the full run while Chrome was busy; it passed on both reruns. 411 tests pass, lint clean apart from the old AuthContext warning.
+
+## Slice notes: after screenshots and critique, design refresh step 20 (2026-12-22)
+- Shots: all 13 routes at 1440 px light, 390 px light and 1440 px dark (owner pages logged in as the local demo owner, log in and sign up logged out), plus a seeded gym page with a gallery and similar gyms. Compared each against `frontend/DESIGN.md`.
+- Departure 1, fixed (`346f029`): card and detail tags were grey pills showing raw slugs ("womens", "personal-training"). The brief says plain muted text; pills also looked like filter chips you can press. Now "Classes · Women's" using the same `tagLabel` as the filters; the dot is hidden from screen readers. New `GymCard.test.jsx`; both tests failed with the slugs put back.
+- Departure 2, fixed (`8b1a9da`): prices read "Ksh 3,000 – 6,000"; the brief writes "3,000 to 6,000", which screen readers also say clearly.
+- Departure 3, fixed (`e44e00e`), accessibility/usability: at 390 px a logged-in owner's top bar wrapped to four rows, 201 px of a phone screen. Links now sit on one row that scrolls sideways and the email is hidden from sight only; measured 113 px (same as a visitor's), laptop unchanged at 65 px. Trade-off: Log out is at the end of the scrolling row on phones.
+- AI mistake caught: my first version of that fix used negative side margins and made the whole page 410 px wide on a 390 px screen (sideways page scroll). Then the visually hidden email, sitting past the right edge, still widened it to 402 px. Found by measuring `scrollWidth`, not from the screenshot. Fixed with `position: relative` on the link row; guarded by `src/header.test.js`.
+- Brief corrected, not the page: the detail page puts the name before the gallery. The brief said gallery first; name first is the better order for screen readers and phones, so DESIGN.md now says so.
+- Checked and left: every page has the same 24 px gap under the top bar; Saved gyms only looked tight next to the search page's large hero.
+- 414 tests pass, lint clean apart from the old AuthContext warning, build works.
