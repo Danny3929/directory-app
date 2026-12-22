@@ -46,6 +46,8 @@ describe('FavouritesPage', () => {
     show({ favourites: [] });
     await screen.findByText(/no saved gyms yet/i);
     expect(screen.getByRole('link', { name: /find a gym/i }).getAttribute('href')).toBe('/');
+    // Saved gyms are kept in this browser only, and the page says so.
+    expect(screen.getByText(/stay on this device/i)).toBeTruthy();
   });
 
   it('shows a "no longer available" card for a saved gym that is gone, with Remove', async () => {

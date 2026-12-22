@@ -59,9 +59,12 @@ export default function FavouritesPage({ favourites = [], onToggleFavourite }) {
       )}
 
       {data.status === 'ready' && favourites.length === 0 && (
-        <div className="notice">
+        <div className="empty-state">
           <p>You have no saved gyms yet. Tap the heart on a gym to save it.</p>
-          <Link to="/">Find a gym</Link>
+          <p className="muted">Saved gyms stay on this device, so you do not need an account.</p>
+          <Link className="button-link button-primary" to="/">
+            Find a gym
+          </Link>
         </div>
       )}
 
@@ -81,7 +84,7 @@ export default function FavouritesPage({ favourites = [], onToggleFavourite }) {
               />
             ))}
             {goneIds.map((id) => (
-              <li key={`gone-${id}`} className="card">
+              <li key={`gone-${id}`} className="card card-gone">
                 <p>This saved gym is no longer available.</p>
                 <button type="button" onClick={() => onToggleFavourite?.(id)}>
                   Remove from saved

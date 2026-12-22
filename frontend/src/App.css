@@ -668,6 +668,44 @@ button.danger {
   font-weight: var(--weight-label);
 }
 
+/* A page with nothing to show yet: what is missing, then the way forward. */
+.empty-state {
+  max-width: var(--measure);
+}
+
+.empty-state > p {
+  margin: 0 0 var(--space-sm);
+}
+
+.empty-state > .button-link {
+  margin-top: var(--space-md);
+}
+
+/* A link that looks like a button (it goes somewhere, so it stays a link). */
+.button-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--target-size);
+  padding: 0 var(--space-lg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  font-weight: var(--weight-label);
+  text-decoration: none;
+  transition: background-color var(--motion-duration) var(--motion-ease);
+}
+
+.button-link.button-primary,
+.button-link.button-primary:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+.button-link.button-primary:hover {
+  border-color: var(--color-accent-hover);
+}
+
 .zip-list,
 .tags,
 .gym-grid {
@@ -706,6 +744,31 @@ button.danger {
   flex-direction: column;
   min-width: 0;
   animation: card-in var(--motion-duration) var(--motion-ease) both;
+}
+
+/* A saved gym that was removed: a grey tile where its photo would be. */
+.card-gone {
+  align-self: start;
+  justify-content: space-between;
+  gap: var(--space-md);
+  aspect-ratio: 4 / 3; /* same frame as a card photo */
+  padding: var(--space-lg);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+@media (min-width: 1100px) {
+  .card-gone {
+    aspect-ratio: 3 / 2;
+  }
+}
+
+.card-gone > p {
+  margin: 0;
+}
+
+.card-gone > button {
+  align-self: flex-start;
 }
 
 @keyframes card-in {
