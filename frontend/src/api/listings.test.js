@@ -43,6 +43,18 @@ describe('fetchListings', () => {
     expect(fetch.mock.calls[0][0]).toBe('http://localhost:8000/api/v1/listings/');
   });
 
+  it('asks every next page through its own address, not the server address in "next"', async () => {
+    // The live API writes "next" with its own host (Render). Following that
+    // skips the site's /api/v1 proxy and is blocked by CORS on preview addresses.
+    const page = (n, next) => reply({ count: 2, next, previous: null, results: [toApiGym(listings[n])] });
+    vi.stubGlobal('fetch', vi.fn()
+      .mockResolvedValueOnce(page(0, 'https://other-host.example/api/v1/listings/?page=2'))
+      .mockResolvedValueOnce(page(1, null)));
+    const result = await fetchListings();
+    expect(result).toEqual([listings[0], listings[1]]);
+    expect(fetch.mock.calls[1][0]).toBe('http://localhost:8000/api/v1/listings/?page=2');
+  });
+
   it('fails on purpose with a friendly message when asked to, without calling the server', async () => {
     await expect(fetchListings({ fail: true })).rejects.toThrow('Could not load gyms. Please try again.');
     expect(fetch).not.toHaveBeenCalled();

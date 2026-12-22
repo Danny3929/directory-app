@@ -88,7 +88,9 @@ export async function fetchListings({ fail = false } = {}) {
   while (url) {
     const page = await request(url, { errorMessage });
     gyms.push(...page.results.map(toGym));
-    url = page.next;
+    // Keep only "?page=N" from next: the API writes its own host there, which
+    // would skip our /api/v1 proxy (and is blocked by CORS on preview addresses).
+    url = page.next ? `${API_URL}/listings/${new URL(page.next, 'http://x').search}` : null;
   }
   return gyms;
 }
