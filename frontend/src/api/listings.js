@@ -4,6 +4,7 @@
 import zips from '../data/zips.json';
 import { PHOTOS, tagCounts } from '../lib/gymImage.js';
 import { similarGyms } from '../lib/similar.js';
+import { apiFetch } from './client.js';
 
 const API_URL = (import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api/v1').replace(/\/+$/, '');
 
@@ -87,7 +88,9 @@ export async function fetchListings({ fail = false } = {}) {
   while (url) {
     const page = await request(url, { errorMessage });
     gyms.push(...page.results.map(toGym));
-    url = page.next;
+    // Keep only "?page=N" from next: the API writes its own host there, which
+    // would skip our /api/v1 proxy (and is blocked by CORS on preview addresses).
+    url = page.next ? `${API_URL}/listings/${new URL(page.next, 'http://x').search}` : null;
   }
   return gyms;
 }
@@ -132,10 +135,21 @@ export async function fetchSimilarListings(slug, { fail = false } = {}) {
 
 // Sends an enquiry to a gym. Resolves on success. On failure throws an ApiError
 // whose message is safe to show and whose fields say which box was wrong.
+// It goes through apiFetch so a signed-in browser also sends the X-CSRFToken
+// header (the login cookie is sent, so Django checks CSRF). auth: false means a
+// 401 is not retried, because this form works for visitors who are logged out.
 export async function sendEnquiry(slug, { name, email, message }) {
-  await request(`${API_URL}/listings/${encodeURIComponent(slug)}/enquiries/`, {
-    method: 'POST',
-    body: { name, email, message },
-    errorMessage: 'Could not send your message. Please try again.',
-  });
+  const errorMessage = 'Could not send your message. Please try again.';
+  try {
+    await apiFetch(`/listings/${encodeURIComponent(slug)}/enquiries/`, {
+      method: 'POST',
+      body: { name, email, message },
+      errorMessage,
+      auth: false,
+    });
+  } catch (err) {
+    // Keep the plain message when the server is unreachable or the gym is gone.
+    if (err.status === 0 || err.status === 404) throw new ApiError(errorMessage, { status: err.status });
+    throw err;
+  }
 }

@@ -13,6 +13,11 @@ describe('filterByText', () => {
     expect(filterByText(all, 'FLEX GYM')).toEqual([flex]);
   });
 
+  it('finds a gym by its area, even when the description does not name it', () => {
+    const kilimani = { ...flex, area: 'Kilimani' };
+    expect(filterByText([kilimani, yoga, box], 'kilimani')).toEqual([kilimani]);
+  });
+
   it('finds a gym by description', () => {
     expect(filterByText(all, 'boxing')).toEqual([box]);
   });

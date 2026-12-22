@@ -1,0 +1,53 @@
+<!doctype html>
+<!--
+  Source of frontend/public/share.jpg, the picture apps show when a link to the
+  site is shared (WhatsApp, Facebook, X, Slack). Colours and font come from
+  frontend/DESIGN.md. Rebuild:
+    node C:\Users\hp\moss-remote\tools\shot.mjs file:///C:/Users/hp/crepton/directory-app/tools/share-image.html share.png 1200 630
+    ffmpeg -y -i share.png -q:v 3 ..\frontend\public\share.jpg
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face {
+    font-family: 'Plus Jakarta Sans';
+    src: url('../frontend/public/fonts/plus-jakarta-sans-latin-wght.woff2') format('woff2');
+    font-weight: 200 800;
+  }
+  :root {
+    --color-bg: #ffffff;
+    --color-text: #222222;
+    --color-muted: #6a6a6a;
+    --color-accent: #6b3fa0;
+    --color-accent-soft: #f4effa;
+    --color-accent-soft-text: #4a2a73;
+  }
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    display: grid;
+    grid-template-columns: 600px 600px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+  .words { padding: 64px 56px; display: flex; flex-direction: column; }
+  .brand { font-size: 26px; font-weight: 700; color: var(--color-text); }
+  h1 { font-size: 64px; line-height: 1.05; letter-spacing: -0.02em; margin: auto 0 20px; font-weight: 700; }
+  p { font-size: 26px; line-height: 1.4; color: var(--color-muted); margin: 0 0 32px; }
+  .areas { display: flex; flex-wrap: wrap; gap: 10px; }
+  .areas b { font-size: 20px; font-weight: 600; padding: 8px 16px; border-radius: 9999px;
+    background: var(--color-accent-soft); color: var(--color-accent-soft-text); }
+  .photo { background: url('../frontend/public/images/hero.webp') center / cover; }
+</style>
+</head>
+<body>
+  <div class="words">
+    <div class="brand">Nairobi Gyms</div>
+    <h1>Find a gym in Nairobi</h1>
+    <p>Compare photos and monthly prices, then send the gym an enquiry.</p>
+    <div class="areas"><b>Westlands</b><b>Kilimani</b><b>Kileleshwa</b></div>
+  </div>
+  <div class="photo" role="img" aria-label="A man resting on a bench between sets in a bright gym"></div>
+</body>
+</html>

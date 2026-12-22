@@ -1,5 +1,6 @@
 import { Link, Navigate, useLocation } from 'react-router';
 import { useAuth } from '../AuthContext.jsx';
+import PageMeta from './PageMeta.jsx';
 
 // Wraps a page that needs a login:
 //   <ProtectedRoute role="owner"><Dashboard /></ProtectedRoute>
@@ -32,7 +33,7 @@ export default function ProtectedRoute({ role, children }) {
   if (role && user.role !== role) {
     return (
       <main className="page">
-        <title>Not allowed | Nairobi gyms</title>
+        <PageMeta title="Not allowed | Nairobi gyms" description="This page is only for gym owners who list their gym here." />
         <div className="notice">
           <h1>This page is for {role === 'owner' ? 'gym owners' : `${role}s`}</h1>
           <p>Your account is a {user.role} account.</p>

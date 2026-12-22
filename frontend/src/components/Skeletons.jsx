@@ -24,6 +24,25 @@ export function GymGridSkeleton({ count = 12 }) {
   );
 }
 
+// Grey tiles that hold the place of "Browse by area" while gyms load, so the
+// filters and results do not jump down when the real row appears (layout shift).
+export function AreaRowSkeleton({ count = 5 }) {
+  return (
+    <section className="areas" aria-hidden="true">
+      <div className="skeleton skeleton-line skeleton-heading" />
+      <ul className="area-row">
+        {Array.from({ length: count }, (_, i) => (
+          <li key={i}>
+            <div className="skeleton skeleton-area" />
+            <div className="skeleton skeleton-line" />
+            <div className="skeleton skeleton-line skeleton-short" />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 // A grey block for the detail page: a photo and a few lines.
 export function DetailSkeleton() {
   return (

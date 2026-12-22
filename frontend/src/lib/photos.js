@@ -19,6 +19,8 @@ export function photoError(file, haveCount) {
 // Where to load a photo from. Uploaded ones have "url" (a path on the API's
 // server); the seeded ones have "image", a file name in our own /images folder.
 export function photoSrc(photo) {
-  if (photo.url) return new URL(photo.url, API_URL).href;
+  // API_URL may be just "/api/v1" (the Vercel proxy), which is not a full address
+  // on its own, so resolve it against the page's address first.
+  if (photo.url) return new URL(photo.url, new URL(API_URL, window.location.href)).href;
   return `/images/${photo.image}`;
 }

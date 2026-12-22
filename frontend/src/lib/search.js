@@ -5,13 +5,14 @@
 import { distanceKm } from './geo.js';
 import { topPrice } from './price.js';
 
-// Keep gyms whose name or description contains the text (any upper/lower case).
+// Keep gyms whose name, description or area contains the text (any upper/lower case).
+// The area counts too, so the "Browse by area" links find every gym in it.
 // An empty or spaces-only query keeps everything.
 export function filterByText(listings, query) {
   const needle = String(query ?? '').trim().toLowerCase();
   if (needle === '') return [...listings];
   return listings.filter((gym) =>
-    `${gym.name ?? ''} ${gym.description ?? ''}`.toLowerCase().includes(needle),
+    `${gym.name ?? ''} ${gym.description ?? ''} ${gym.area ?? ''}`.toLowerCase().includes(needle),
   );
 }
 

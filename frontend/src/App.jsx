@@ -7,7 +7,10 @@ import AuthPage from './pages/AuthPage.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
 import GymFormPage from './pages/GymFormPage.jsx';
 import EnquiriesPage from './pages/EnquiriesPage.jsx';
+import BillingPage from './pages/BillingPage.jsx';
+import BoostResultPage from './pages/BoostResultPage.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
+import PageMeta from './components/PageMeta.jsx';
 import { useAuth } from './AuthContext.jsx';
 import { useUnread } from './lib/unread.js';
 import { loadFavourites, saveFavourites, toggleFavourite } from './lib/favourites.js';
@@ -34,14 +37,21 @@ export default function App() {
 
   return (
     <>
-      {/* NavLink adds aria-current="page" to the link for the page you are on. */}
-      <nav className="site-nav" aria-label="Main">
-        <NavLink to="/" end>
-          Find a gym
-        </NavLink>
-        <NavLink to="/favourites">Saved gyms ({favourites.length})</NavLink>
-        <AccountLinks />
-      </nav>
+      <header className="site-header">
+        <div className="site-header-inner">
+          <Link className="brand" to="/">
+            Nairobi Gyms
+          </Link>
+          {/* NavLink adds aria-current="page" to the link for the page you are on. */}
+          <nav className="site-nav" aria-label="Main">
+            <NavLink to="/" end>
+              Find a gym
+            </NavLink>
+            <NavLink to="/favourites">Saved gyms ({favourites.length})</NavLink>
+            <AccountLinks />
+          </nav>
+        </div>
+      </header>
       <Routes>
         <Route path="/" element={<SearchPage favourites={favourites} onToggleFavourite={toggle} />} />
         <Route path="/listing/:slug" element={<DetailRoute favourites={favourites} onToggleFavourite={toggle} />} />
@@ -50,7 +60,10 @@ export default function App() {
         <Route path="/register" element={<AuthPage mode="register" />} />
         <Route path="/dashboard" element={<ProtectedRoute role="owner"><DashboardPage /></ProtectedRoute>} />
         <Route path="/dashboard/enquiries" element={<ProtectedRoute role="owner"><EnquiriesPage /></ProtectedRoute>} />
-        <Route path="/dashboard/new" element={<ProtectedRoute role="owner"><GymFormPage /></ProtectedRoute>} />
+        <Route path="/dashboard/billing" element={<ProtectedRoute role="owner"><BillingPage /></ProtectedRoute>} />
+        <Route path="/dashboard/boost/success" element={<ProtectedRoute role="owner"><BoostResultPage outcome="success" /></ProtectedRoute>} />
+        <Route path="/dashboard/boost/cancelled" element={<ProtectedRoute role="owner"><BoostResultPage outcome="cancelled" /></ProtectedRoute>} />
+        <Route path="/dashboard/new"element={<ProtectedRoute role="owner"><GymFormPage /></ProtectedRoute>} />
         <Route path="/dashboard/:id/edit" element={<ProtectedRoute role="owner"><GymFormPage /></ProtectedRoute>} />
         <Route path="*" element={<NotFound />} />
       </Routes>
@@ -103,7 +116,7 @@ function DetailRoute(props) {
 function NotFound() {
   return (
     <main className="page">
-      <title>Page not found | Nairobi gyms</title>
+      <PageMeta title="Page not found | Nairobi gyms" description="That address does not match any page on this Nairobi gym directory." noindex />
       <Link className="back-link" to="/">
         ← Back to search
       </Link>

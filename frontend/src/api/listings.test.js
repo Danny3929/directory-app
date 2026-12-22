@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, it, expect, vi } from 'vitest';
 import {
   ApiError, fetchListings, fetchListing, fetchZips, fetchSimilarListings, fetchTagCounts, sendEnquiry, toGym,
@@ -40,6 +41,18 @@ describe('fetchListings', () => {
   it('asks the address in VITE_API_URL (default localhost:8000/api/v1)', async () => {
     await fetchListings();
     expect(fetch.mock.calls[0][0]).toBe('http://localhost:8000/api/v1/listings/');
+  });
+
+  it('asks every next page through its own address, not the server address in "next"', async () => {
+    // The live API writes "next" with its own host (Render). Following that
+    // skips the site's /api/v1 proxy and is blocked by CORS on preview addresses.
+    const page = (n, next) => reply({ count: 2, next, previous: null, results: [toApiGym(listings[n])] });
+    vi.stubGlobal('fetch', vi.fn()
+      .mockResolvedValueOnce(page(0, 'https://other-host.example/api/v1/listings/?page=2'))
+      .mockResolvedValueOnce(page(1, null)));
+    const result = await fetchListings();
+    expect(result).toEqual([listings[0], listings[1]]);
+    expect(fetch.mock.calls[1][0]).toBe('http://localhost:8000/api/v1/listings/?page=2');
   });
 
   it('fails on purpose with a friendly message when asked to, without calling the server', async () => {
@@ -136,6 +149,18 @@ describe('sendEnquiry', () => {
     expect(init.method).toBe('POST');
     expect(init.headers['Content-Type']).toBe('application/json');
     expect(JSON.parse(init.body)).toEqual(good);
+  });
+
+  it('sends the CSRF header from the csrftoken cookie, with cookies', async () => {
+    document.cookie = 'csrftoken=abc123';
+    try {
+      await sendEnquiry('flexline-fitness', good);
+      const init = fetch.mock.calls[0][1];
+      expect(init.headers['X-CSRFToken']).toBe('abc123');
+      expect(init.credentials).toBe('include');
+    } finally {
+      document.cookie = 'csrftoken=; max-age=0';
+    }
   });
 
   it('sends only the three boxes, whatever else is passed in', async () => {

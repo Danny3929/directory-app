@@ -66,7 +66,8 @@ describe('DetailPage', () => {
     expect(own.getByText(/59 Wood Ave, Kilimani, Nairobi/)).toBeTruthy();
     expect(own.getByText(/Ksh 3,500/)).toBeTruthy();
     expect(own.getByText('Boxing bags and coached sessions.')).toBeTruthy();
-    expect(own.getByText('strength')).toBeTruthy();
+    // Tags read as words ("Strength"), the same as the filter chips, not raw slugs.
+    expect(own.getByText('Strength')).toBeTruthy();
     expect(own.getByText('Featured')).toBeTruthy();
   });
 
@@ -167,6 +168,26 @@ describe('DetailPage similar gyms', () => {
     fireEvent.click(await within(section).findByRole('link', { name: 'Iron House' }));
     await screen.findByRole('heading', { level: 1, name: 'Iron House' });
     expect(screen.getByRole('link', { name: /back to search/i }).getAttribute('href')).toBe('/?q=box&page=2');
+  });
+
+  it('moving to another gym never shows the previous gym\'s similar list while the new one loads', async () => {
+    const BySlug = () => <DetailPage slug={useParams().slug} />;
+    render(
+      <MemoryRouter initialEntries={['/listing/baobab-barbell']}>
+        <Routes>
+          <Route path="/listing/:slug" element={<BySlug />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    const section = await screen.findByRole('region', { name: /similar gyms/i });
+    fetchListing.mockResolvedValue({ ...similar[0] });
+    // Iron House's own similar list never answers, so only a stale list could show.
+    fetchSimilarListings.mockReturnValue(new Promise(() => {}));
+    fireEvent.click(await within(section).findByRole('link', { name: 'Jab Club' }));
+    await screen.findByRole('heading', { level: 1, name: 'Iron House' });
+    const next = screen.getByRole('region', { name: /similar gyms/i });
+    expect(within(next).getByText(/loading similar gyms/i)).toBeTruthy();
+    expect(within(next).queryByRole('link', { name: 'Jab Club' })).toBeNull();
   });
 
   it('hides the section when there are no similar gyms', async () => {

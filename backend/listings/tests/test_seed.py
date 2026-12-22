@@ -1,9 +1,11 @@
 import json
 from datetime import timedelta
+from unittest.mock import patch
 
 import pytest
 from django.core.management import call_command
 from django.core.management.base import CommandError
+from django.db import connection
 from django.utils import timezone
 
 from listings.models import Listing, ListingImage, Tag
@@ -100,6 +102,24 @@ def test_real_task_2_data_loads(tmp_path):
 def test_gyms_keep_their_task_2_id(tmp_path):
     seed(tmp_path, [gym(id=7)])
     assert Listing.objects.get(slug="flexline-fitness").pk == 7
+
+
+def test_seeding_resets_the_id_counters_for_every_seeded_table(tmp_path):
+    # SQLite cannot show the live bug (Postgres reuses id 1 after a seed with
+    # fixed ids), so this checks that the reset is asked for and run.
+    with patch.object(connection.ops, "sequence_reset_sql", return_value=["SELECT 1"]) as reset:
+        seed(tmp_path, [gym(id=7)])
+    reset.assert_called_once()
+    assert set(reset.call_args.args[1]) == {Listing, Tag, ListingImage}
+
+
+def test_a_new_gym_after_seeding_gets_a_free_id(tmp_path):
+    seed(tmp_path, [gym(id=7)])
+    new = Listing.objects.create(
+        name="New Gym", slug="new-gym", description="x", address="a", city="Nairobi",
+        zip_code="00100", latitude=-1.2, longitude=36.8, price_min=1, price_max=2,
+    )
+    assert new.pk != 7
 
 
 def test_api_sends_the_id(client, tmp_path):

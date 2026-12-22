@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 540" width="1000" height="540" role="img" aria-labelledby="t d">
+  <title id="t">Architecture of the Nairobi gyms directory</title>
+  <desc id="d">A browser talks to the Vercel frontend, which proxies /api to the Django API on Render. The API uses PostgreSQL on Neon for data and Cloudinary for photos. Stripe takes the card payment from the browser, then calls the API webhook, and only that webhook marks a gym as featured.</desc>
+  <style>
+    :root { --ink:#1f2933; --muted:#52606d; --bg:#ffffff; --ours:#e6f0ff; --ours-line:#1d4ed8; --store:#eef1f4; --store-line:#52606d; --pay:#fff4d6; --pay-line:#8a5a00; }
+    text { font-family: Arial, Helvetica, sans-serif; fill: var(--ink); }
+    .h { font-size: 24px; font-weight: 700; }
+    .n { font-size: 16px; font-weight: 700; }
+    .s { font-size: 14px; fill: var(--muted); }
+    .l { font-size: 14px; font-weight: 700; }
+    .box { stroke-width: 2; rx: 8; }
+    .ours { fill: var(--ours); stroke: var(--ours-line); }
+    .store { fill: var(--store); stroke: var(--store-line); }
+    .pay { fill: var(--pay); stroke: var(--pay-line); }
+    .line { stroke: var(--ink); stroke-width: 2; fill: none; marker-end: url(#a); }
+    .payline { stroke: var(--pay-line); stroke-width: 3; fill: none; marker-end: url(#b); }
+    .hook { stroke-dasharray: 8 5; }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1f2933"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#8a5a00"/></marker>
+  </defs>
+  <rect width="1000" height="540" fill="#ffffff"/>
+  <text x="30" y="40" class="h">How a gym boost is paid for</text>
+  <text x="30" y="64" class="s">Solid line: our own request. Dashed amber line: Stripe calling us. Only that call makes a gym featured.</text>
+
+  <rect class="box ours" x="30" y="200" width="140" height="80"/>
+  <text x="100" y="236" class="n" text-anchor="middle">Browser</text>
+  <text x="100" y="258" class="s" text-anchor="middle">gym owner</text>
+
+  <rect class="box ours" x="250" y="200" width="170" height="80"/>
+  <text x="335" y="236" class="n" text-anchor="middle">Vercel</text>
+  <text x="335" y="258" class="s" text-anchor="middle">React site</text>
+
+  <rect class="box ours" x="520" y="200" width="200" height="80"/>
+  <text x="620" y="236" class="n" text-anchor="middle">Render</text>
+  <text x="620" y="258" class="s" text-anchor="middle">Django API (gunicorn)</text>
+
+  <rect class="box store" x="820" y="110" width="150" height="80"/>
+  <text x="895" y="146" class="n" text-anchor="middle">Neon</text>
+  <text x="895" y="168" class="s" text-anchor="middle">PostgreSQL</text>
+
+  <rect class="box store" x="820" y="290" width="150" height="80"/>
+  <text x="895" y="326" class="n" text-anchor="middle">Cloudinary</text>
+  <text x="895" y="348" class="s" text-anchor="middle">gym photos</text>
+
+  <rect class="box pay" x="250" y="420" width="200" height="80"/>
+  <text x="350" y="456" class="n" text-anchor="middle">Stripe</text>
+  <text x="350" y="478" class="s" text-anchor="middle">checkout (test mode)</text>
+
+  <path class="line" d="M170 240 H250"/>
+  <text x="210" y="230" class="l" text-anchor="middle">HTTPS</text>
+  <path class="line" d="M420 240 H520"/>
+  <text x="470" y="230" class="l" text-anchor="middle">/api</text>
+  <path class="line" d="M720 225 L820 165"/>
+  <text x="790" y="226" class="l" text-anchor="middle">SQL</text>
+  <path class="line" d="M720 255 L820 315"/>
+  <text x="760" y="312" class="l" text-anchor="middle">photos</text>
+
+  <path class="payline" d="M100 280 V460 H250"/>
+  <text x="112" y="380" class="l">1 pay with test card</text>
+
+  <path class="payline hook" d="M450 460 H620 V280"/>
+  <text x="632" y="400" class="l">2 signed webhook</text>
+  <text x="632" y="420" class="s">checks signature, ignores repeats,</text>
+  <text x="632" y="440" class="s">sets featured_until +30 days</text>
+</svg>

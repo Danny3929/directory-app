@@ -3,7 +3,7 @@ import { formatPrice, isOverBudget, priceRangeError, priceText } from './price.j
 
 describe('formatPrice', () => {
   it('shows a range when the plans cost different amounts', () => {
-    expect(formatPrice({ priceMin: 3000, priceMax: 4500 })).toBe('Ksh 3,000 – 4,500');
+    expect(formatPrice({ priceMin: 3000, priceMax: 4500 })).toBe('Ksh 3,000 to 4,500');
   });
 
   it('shows one price when the cheapest and dearest plan are the same', () => {

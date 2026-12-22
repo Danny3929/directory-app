@@ -34,10 +34,20 @@ describe('FavouritesPage', () => {
     expect(screen.getByText('2 saved gyms')).toBeTruthy();
   });
 
+  it('while loading, shows one hidden grey card per saved gym', async () => {
+    show({ favourites: [3, 1] });
+    expect(document.querySelectorAll('.card-skeleton')).toHaveLength(2);
+    expect(document.querySelector('.card-skeleton').closest('ul').getAttribute('aria-hidden')).toBe('true');
+    await screen.findByText('2 saved gyms');
+    expect(document.querySelectorAll('.card-skeleton')).toHaveLength(0);
+  });
+
   it('with nothing saved, explains the heart and links to the search', async () => {
     show({ favourites: [] });
     await screen.findByText(/no saved gyms yet/i);
     expect(screen.getByRole('link', { name: /find a gym/i }).getAttribute('href')).toBe('/');
+    // Saved gyms are kept in this browser only, and the page says so.
+    expect(screen.getByText(/stay on this device/i)).toBeTruthy();
   });
 
   it('shows a "no longer available" card for a saved gym that is gone, with Remove', async () => {
