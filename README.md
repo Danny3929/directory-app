@@ -285,6 +285,22 @@ _Picked from multiple-choice cards, as Joy allowed, then written up in my words.
 
 > One tag, like "weights", belongs to many gyms, and one gym has many tags, so both sides have many: many-to-many. A photo belongs to only one gym, so that is one-to-many, and when a gym is deleted its photos go with it.
 
+### Task 5 questions
+
+_Spoken on my phone (keyboard microphone) on 2026-12-22, lightly tidied._
+
+**9. Why is the "payment successful" page not proof of payment?**
+
+> Anyone can just type in the payment successful link without paying, or close the page too early. The only real proof is a secret, signed message sent straight from Stripe to our server (the webhook).
+
+**10. What does "idempotent" mean, and what would go wrong without it?**
+
+> Idempotent means doing something twice gives the same result as doing it once. Stripe sometimes sends the same receipt twice, so without this, a gym might accidentally get an extra free month.
+
+**11. Two things you would change before taking real money.**
+
+> Before taking real money, I'd set up refunds, lock down the live keys, pay for hosting that stays awake, and turn on error alerts.
+
 ## What the AI got wrong
 
 I built this with an AI assistant. Here is where it went wrong and how I noticed. The full list is in [NOTES.md](NOTES.md).
