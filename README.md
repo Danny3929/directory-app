@@ -6,6 +6,8 @@ A searchable directory of gyms in and around Nairobi. You can search by name, fi
 
 This is Tasks 2 and 3 of my Crepton Tech trial (Directory Search UI, then Django REST API). The React frontend in `frontend/` reads its gyms from a Django REST API in `backend/`. The gym data started as a local JSON file and is now loaded into the database with `seed_listings`.
 
+**Case study:** [docs/CASE-STUDY.md](docs/CASE-STUDY.md) · **Architecture diagram:** [docs/architecture.svg](docs/architecture.svg) · **Demo video (2 min, captioned):** [docs/demo.mp4](docs/demo.mp4) ([captions as text](docs/demo-captions.srt))
+
 **Live site:** https://directory-app-gtyc.vercel.app (the API is proxied through `/api`, so login cookies stay same-site). The first request after a quiet spell can take about 50 seconds because the free Render instance sleeps.
 
 > Everything here is made up: the gym names, addresses, coordinates and prices are invented. Photos are free Unsplash photos, credited in [CREDITS.md](CREDITS.md).
@@ -283,6 +285,22 @@ _Picked from multiple-choice cards, as Joy allowed, then written up in my words.
 
 > One tag, like "weights", belongs to many gyms, and one gym has many tags, so both sides have many: many-to-many. A photo belongs to only one gym, so that is one-to-many, and when a gym is deleted its photos go with it.
 
+### Task 5 questions
+
+_Spoken on my phone (keyboard microphone) on 2026-12-22, lightly tidied._
+
+**9. Why is the "payment successful" page not proof of payment?**
+
+> Anyone can just type in the payment successful link without paying, or close the page too early. The only real proof is a secret, signed message sent straight from Stripe to our server (the webhook).
+
+**10. What does "idempotent" mean, and what would go wrong without it?**
+
+> Idempotent means doing something twice gives the same result as doing it once. Stripe sometimes sends the same receipt twice, so without this, a gym might accidentally get an extra free month.
+
+**11. Two things you would change before taking real money.**
+
+> Before taking real money, I'd set up refunds, lock down the live keys, pay for hosting that stays awake, and turn on error alerts.
+
 ## What the AI got wrong
 
 I built this with an AI assistant. Here is where it went wrong and how I noticed. The full list is in [NOTES.md](NOTES.md).
@@ -306,7 +324,7 @@ Owners can pay (Stripe **test mode** only) to feature a gym for 30 days. Feature
 - **Live backend:** https://directory-api-pbs2.onrender.com (health check: `/api/v1/health/`)
 - **Live frontend:** https://directory-app-gtyc.vercel.app
 - **Tested live on 2026-12-02 (Stripe test mode, card 4242):** one boost of "Moss Retest Gym". The success page said "waiting for Stripe" until the server confirmed. Stripe showed the `checkout.session.completed` delivery to the Render webhook as Delivered with HTTP 200. The gym's `is_featured` became true until 1 Jan 2027. The billing history page lists the boost as Paid, Ksh 500.
-- The Render free database `directory-db` is deleted by Render on 31 Dec 2026.
+- Database: PostgreSQL on Neon since 2026-12-22 (moved from Render's free database, which Render deletes on 31 Dec 2026).
 
 Only a signature-verified Stripe webhook marks a boost as paid. The success page only asks the server and never decides by itself. The webhook ignores event IDs it has already handled, so a repeat cannot extend a boost twice.
 
