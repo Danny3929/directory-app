@@ -149,6 +149,36 @@ describe('App routing', () => {
     expect(headOne('meta[property="og:description"]', 'content')).toBe(headOne('meta[name="description"]', 'content'));
   });
 
+  // The app answers every address with 200, so "not a real page" is said with
+  // a robots noindex tag, and only on those pages.
+  const robots = () => [...document.head.querySelectorAll('meta[name="robots"]')].map((m) => m.content);
+  it('page not found and an unknown gym say noindex; real pages do not', async () => {
+    for (const [url, title, expected] of [
+      ['/nonsense', 'Page not found | Nairobi gyms', ['noindex']],
+      ['/listing/no-such-gym', 'Gym not found | Nairobi gyms', ['noindex']],
+      ['/listing/beta-gym', 'Beta Gym | Nairobi gyms', []],
+      ['/', 'Find a gym in Nairobi', []],
+    ]) {
+      openAt(url);
+      await vi.waitFor(() => expect(document.title).toBe(title));
+      expect(robots(), url).toEqual(expected);
+      cleanup();
+    }
+    expect(robots()).toEqual([]);
+  });
+
+  it('a gym page carries one block of ExerciseGym structured data for that gym', async () => {
+    openAt('/listing/beta-gym');
+    await vi.waitFor(() => expect(document.title).toBe('Beta Gym | Nairobi gyms'));
+    const blocks = document.querySelectorAll('script[type="application/ld+json"]');
+    expect(blocks.length).toBe(1);
+    const data = JSON.parse(blocks[0].textContent);
+    expect(data['@type']).toBe('ExerciseGym');
+    expect(data.name).toBe('Beta Gym');
+    expect(data.url).toBe('https://directory-app-gtyc.vercel.app/listing/beta-gym');
+    expect(data.address.addressLocality).toBe('Kilimani');
+  });
+
   it('a filtered search points Google at the one search page', async () => {
     openAt('/?q=alpha&page=2');
     await screen.findByRole('link', { name: 'Alpha Gym' });
