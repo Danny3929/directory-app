@@ -27,14 +27,14 @@ export default function DetailPage({ slug, favourites = [], onToggleFavourite })
   // Each answer remembers which load it belongs to; until the current one
   // answers, the section shows 'loading' (no setState inside the effect).
   const [similarTry, setSimilarTry] = useState(0);
-  const similarKey = `#`;
+  const similarKey = `${slug}#${similarTry}`;
   const [similarAnswer, setSimilarAnswer] = useState(null);
   const similar =
     similarAnswer?.key === similarKey ? similarAnswer : { status: 'loading', gyms: [] };
 
   useEffect(() => {
     let cancelled = false;
-    const key = `#`;
+    const key = `${slug}#${similarTry}`;
     fetchSimilarListings(slug)
       .then((gyms) => !cancelled && setSimilarAnswer({ key, status: 'ready', gyms }))
       .catch((err) => !cancelled && setSimilarAnswer({ key, status: 'error', gyms: [], error: err.message }));
