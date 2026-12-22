@@ -555,3 +555,53 @@ describe('SearchPage loading skeletons', () => {
     expect(document.querySelectorAll('.card-skeleton')).toHaveLength(0);
   });
 });
+
+describe('SearchPage area row placeholder (no jump when gyms arrive)', () => {
+  it('holds the place of "Browse by area" with hidden grey tiles while loading', () => {
+    fetchListings.mockReturnValue(new Promise(() => {}));
+    fetchZips.mockReturnValue(new Promise(() => {}));
+    show(<SearchPage />);
+    const tiles = document.querySelectorAll('.skeleton-area');
+    expect(tiles).toHaveLength(5);
+    expect(tiles[0].closest('section').getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('swaps the grey tiles for the real area links', async () => {
+    show(<SearchPage />);
+    await screen.findByRole('link', { name: /kilimani/i });
+    expect(document.querySelectorAll('.skeleton-area')).toHaveLength(0);
+  });
+});
+
+describe('SearchPage "Filters and sort" button (phones fold the filters away)', () => {
+  const button = () => screen.getByRole('button', { name: /filters and sort/i });
+
+  it('starts closed, opens and closes, and points at the filters', async () => {
+    show(<SearchPage />);
+    await screen.findByText('Alpha Gym');
+    expect(button().getAttribute('aria-expanded')).toBe('false');
+    expect(button().getAttribute('aria-controls')).toBe('filters');
+    expect(document.getElementById('filters').dataset.open).toBe('false');
+    fireEvent.click(button());
+    expect(button().getAttribute('aria-expanded')).toBe('true');
+    expect(document.getElementById('filters').dataset.open).toBe('true');
+    fireEvent.click(button());
+    expect(button().getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('says how many filters are on, so a closed panel never hides them', async () => {
+    window.history.replaceState(null, '', '/?sort=cheapest&max=2500');
+    show(<SearchPage />);
+    await screen.findByText('Beta Gym');
+    expect(button().textContent).toBe('Filters and sort (2 on)');
+  });
+
+  it('stays open while the price boxes have a mistake, so the message is seen', async () => {
+    show(<SearchPage />);
+    await screen.findByText('Alpha Gym');
+    type(/min ksh/i, '5000');
+    type(/max ksh/i, '1000');
+    expect(button().getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByRole('alert').textContent).toMatch(/min/i);
+  });
+});

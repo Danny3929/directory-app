@@ -8,7 +8,7 @@ import { tagLabel } from '../lib/tags.js';
 import { isOverBudget, priceRangeError, priceText } from '../lib/price.js';
 import GymCard from '../components/GymCard.jsx';
 import AreaRow from '../components/AreaRow.jsx';
-import { GymGridSkeleton } from '../components/Skeletons.jsx';
+import { AreaRowSkeleton, GymGridSkeleton } from '../components/Skeletons.jsx';
 
 const ZIP_LENGTH = 5;
 const PRICE_DIGITS = 6;
@@ -121,6 +121,15 @@ export default function SearchPage({ favourites = [], onToggleFavourite }) {
   const priceOn = !priceError && (filters.min != null || filters.max != null);
   const budget = priceError ? null : filters.max;
 
+  // Phones only: the filters fold behind one button so "no gyms" or "could not load"
+  // is on screen without scrolling. CSS keeps them always open from 720 px up.
+  // A price mistake keeps them open, so its message is never hidden.
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const filterCount =
+    (zipCode ? 1 : 0) + (radiusOn ? 1 : 0) + (filters.sort !== 'featured' ? 1 : 0) +
+    (priceOn || priceError ? 1 : 0) + activeTags.length;
+  const showFilters = filtersOpen || Boolean(priceError);
+
   const results = useMemo(() => {
     const matched = filterByPrice(
       filterByTags(filterByRadius(filterByText(data.listings, filters.q), origin, filters.radius), activeTags),
@@ -183,108 +192,120 @@ export default function SearchPage({ favourites = [], onToggleFavourite }) {
       </form>
 
       {data.status === 'ready' && <AreaRow listings={data.listings} current={filters.q} />}
+      {data.status === 'loading' && <AreaRowSkeleton />}
 
-      <div className="controls">
-        <div className="field">
-          <label htmlFor="zip">Your ZIP code</label>
-          <input
-            id="zip"
-            type="text"
-            inputMode="numeric"
-            maxLength={ZIP_LENGTH}
-            value={filters.zip}
-            onChange={(e) => update({ zip: e.target.value })}
-            placeholder="e.g. 00619"
-          />
-        </div>
-        <div className="field">
-          <label htmlFor="radius">Within</label>
-          <select
-            id="radius"
-            value={origin ? (filters.radius ?? '') : ''}
-            disabled={!origin}
-            aria-describedby={origin ? undefined : 'radius-hint'}
-            onChange={(e) => update({ radius: e.target.value === '' ? null : Number(e.target.value) })}
-          >
-            <option value="">Any distance</option>
-            {RADII.map((km) => (
-              <option key={km} value={km}>
-                {km} km
-              </option>
-            ))}
-          </select>
-          {!origin && (
-            <p id="radius-hint" className="hint">
-              {zipUnknown ? 'Pick a ZIP above to filter by distance' : 'Enter a ZIP to filter by distance'}
-            </p>
-          )}
-        </div>
-        <div className="field">
-          <label htmlFor="sort">Sort by</label>
-          <select id="sort" value={filters.sort} onChange={(e) => update({ sort: e.target.value })}>
-            <option value="featured">Featured first</option>
-            <option value="cheapest">Cheapest first</option>
-            <option value="distance">Nearest first</option>
-          </select>
-        </div>
-        {/* Two plain number boxes. type="text" + inputMode="numeric" gives a number
-            keypad on phones without the spinner arrows and odd values of type="number". */}
-        <fieldset className="field-price">
-          <legend>Price a month</legend>
-          <div className="price-boxes">
-            <div className="field">
-              <label htmlFor="min">Min Ksh</label>
-              <input
-                id="min"
-                type="text"
-                inputMode="numeric"
-                value={filters.min ?? ''}
-                aria-invalid={priceError ? true : undefined}
-                aria-describedby={priceError ? 'price-error' : undefined}
-                onChange={(e) => update({ min: toPrice(e.target.value) })}
-                placeholder="Any"
-              />
-            </div>
-            <div className="field">
-              <label htmlFor="max">Max Ksh</label>
-              <input
-                id="max"
-                type="text"
-                inputMode="numeric"
-                value={filters.max ?? ''}
-                aria-invalid={priceError ? true : undefined}
-                aria-describedby={priceError ? 'price-error' : undefined}
-                onChange={(e) => update({ max: toPrice(e.target.value) })}
-                placeholder="Any"
-              />
-            </div>
+      <div className="filters">
+        <button
+          type="button"
+          className="filters-toggle"
+          aria-expanded={showFilters}
+          aria-controls="filters"
+          onClick={() => setFiltersOpen(!showFilters)}
+        >
+          Filters and sort{filterCount > 0 ? ` (${filterCount} on)` : ''}
+        </button>
+        <div id="filters" className="controls" data-open={showFilters}>
+          <div className="field">
+            <label htmlFor="zip">Your ZIP code</label>
+            <input
+              id="zip"
+              type="text"
+              inputMode="numeric"
+              maxLength={ZIP_LENGTH}
+              value={filters.zip}
+              onChange={(e) => update({ zip: e.target.value })}
+              placeholder="e.g. 00619"
+            />
           </div>
-          {priceError && (
-            <p id="price-error" className="hint hint-error" role="alert">
-              {priceError}
-            </p>
-          )}
-        </fieldset>
-        {allTags.length > 0 && (
-          // Toggle buttons: aria-pressed tells screen readers "pressed" or "not pressed".
-          <fieldset className="field-tags">
-            <legend>Tags (gyms must have all you pick)</legend>
-            <ul className="tag-chips">
-              {allTags.map((tag) => (
-                <li key={tag}>
-                  <button
-                    type="button"
-                    className="chip"
-                    aria-pressed={activeTags.includes(tag)}
-                    onClick={() => toggleTag(tag)}
-                  >
-                    {tagLabel(tag)} ({counts[tag]})
-                  </button>
-                </li>
+          <div className="field">
+            <label htmlFor="radius">Within</label>
+            <select
+              id="radius"
+              value={origin ? (filters.radius ?? '') : ''}
+              disabled={!origin}
+              aria-describedby={origin ? undefined : 'radius-hint'}
+              onChange={(e) => update({ radius: e.target.value === '' ? null : Number(e.target.value) })}
+            >
+              <option value="">Any distance</option>
+              {RADII.map((km) => (
+                <option key={km} value={km}>
+                  {km} km
+                </option>
               ))}
-            </ul>
+            </select>
+            {!origin && (
+              <p id="radius-hint" className="hint">
+                {zipUnknown ? 'Pick a ZIP above to filter by distance' : 'Enter a ZIP to filter by distance'}
+              </p>
+            )}
+          </div>
+          <div className="field">
+            <label htmlFor="sort">Sort by</label>
+            <select id="sort" value={filters.sort} onChange={(e) => update({ sort: e.target.value })}>
+              <option value="featured">Featured first</option>
+              <option value="cheapest">Cheapest first</option>
+              <option value="distance">Nearest first</option>
+            </select>
+          </div>
+          {/* Two plain number boxes. type="text" + inputMode="numeric" gives a number
+              keypad on phones without the spinner arrows and odd values of type="number". */}
+          <fieldset className="field-price">
+            <legend>Price a month</legend>
+            <div className="price-boxes">
+              <div className="field">
+                <label htmlFor="min">Min Ksh</label>
+                <input
+                  id="min"
+                  type="text"
+                  inputMode="numeric"
+                  value={filters.min ?? ''}
+                  aria-invalid={priceError ? true : undefined}
+                  aria-describedby={priceError ? 'price-error' : undefined}
+                  onChange={(e) => update({ min: toPrice(e.target.value) })}
+                  placeholder="Any"
+                />
+              </div>
+              <div className="field">
+                <label htmlFor="max">Max Ksh</label>
+                <input
+                  id="max"
+                  type="text"
+                  inputMode="numeric"
+                  value={filters.max ?? ''}
+                  aria-invalid={priceError ? true : undefined}
+                  aria-describedby={priceError ? 'price-error' : undefined}
+                  onChange={(e) => update({ max: toPrice(e.target.value) })}
+                  placeholder="Any"
+                />
+              </div>
+            </div>
+            {priceError && (
+              <p id="price-error" className="hint hint-error" role="alert">
+                {priceError}
+              </p>
+            )}
           </fieldset>
-        )}
+          {allTags.length > 0 && (
+            // Toggle buttons: aria-pressed tells screen readers "pressed" or "not pressed".
+            <fieldset className="field-tags">
+              <legend>Tags (gyms must have all you pick)</legend>
+              <ul className="tag-chips">
+                {allTags.map((tag) => (
+                  <li key={tag}>
+                    <button
+                      type="button"
+                      className="chip"
+                      aria-pressed={activeTags.includes(tag)}
+                      onClick={() => toggleTag(tag)}
+                    >
+                      {tagLabel(tag)} ({counts[tag]})
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </fieldset>
+          )}
+        </div>
       </div>
 
       {data.status === 'ready' && zipIncomplete && (

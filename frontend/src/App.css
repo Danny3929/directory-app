@@ -466,13 +466,55 @@ button.danger {
 
 /* Filters: two across on phones (so the gyms start sooner), four on tablets,
    one row on laptops. */
+.filters {
+  margin: var(--space-2xl) 0 var(--space-lg);
+  padding-top: var(--space-lg);
+  border-top: 1px solid var(--color-hairline);
+}
+
 .controls {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-md) var(--space-sm);
-  margin: var(--space-2xl) 0 var(--space-lg);
-  padding-top: var(--space-lg);
-  border-top: 1px solid var(--color-hairline);
+}
+
+/* Phones: one "Filters and sort" button opens and closes the filters, so the
+   results (or "no gyms", or "could not load") start on the first screen. */
+.filters-toggle {
+  padding: 0 var(--space-lg);
+  border-radius: var(--radius-full);
+}
+
+.filters-toggle::after {
+  content: '';
+  width: 0.5em;
+  height: 0.5em;
+  margin-top: -0.25em;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform var(--motion-duration) var(--motion-ease);
+}
+
+.filters-toggle[aria-expanded='true']::after {
+  margin-top: 0.25em;
+  transform: rotate(-135deg);
+}
+
+@media (max-width: 719px) {
+  .controls {
+    margin-top: var(--space-md);
+  }
+
+  .controls[data-open='false'] {
+    display: none;
+  }
+}
+
+@media (min-width: 720px) {
+  .filters-toggle {
+    display: none;
+  }
 }
 
 /* Phones: Sort by and Price take the full width; the tag chips scroll sideways. */
@@ -995,6 +1037,25 @@ button.danger {
 
 .skeleton-short {
   width: 40%;
+}
+
+/* Same size as the real area tiles and heading, so nothing moves when they arrive. */
+.skeleton-heading {
+  width: 12rem;
+  height: var(--font-xl);
+  margin-bottom: var(--space-md);
+}
+
+.skeleton-area {
+  aspect-ratio: 1;
+  margin-bottom: var(--space-sm);
+  border-radius: var(--radius-md);
+}
+
+@media (min-width: 900px) {
+  .skeleton-area {
+    aspect-ratio: 4 / 3;
+  }
 }
 
 @keyframes skeleton-pulse {
