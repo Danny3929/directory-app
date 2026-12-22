@@ -451,7 +451,7 @@ describe('SearchPage Load more (Dan spec 2026-11-15: 12 a time, a new search goe
       ...gym(i + 1, `Gym ${String(i + 1).padStart(2, '0')}`, -1.29, 36.78, 2000),
       tags: i < 20 ? ['boxing'] : ['yoga'],
     }));
-  const loadMore = () => fireEvent.click(screen.getByRole('button', { name: /load more/i }));
+  const loadMore = () => fireEvent.click(screen.getByRole('link', { name: /load more/i }));
   beforeEach(() => fetchListings.mockResolvedValue(many()));
 
   it('shows the first 12 and says how many there are in all', async () => {
@@ -479,7 +479,7 @@ describe('SearchPage Load more (Dan spec 2026-11-15: 12 a time, a new search goe
     expect(names()).toHaveLength(30);
     // The result count, not the "30 gyms" under the area tile.
     expect(screen.getByText('30 gyms', { selector: '.result-count' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /load more/i })).toBeNull();
+    expect(screen.queryByRole('link', { name: /load more/i })).toBeNull();
   });
 
   it('Dan’s case: 36 showing, then tick Boxing, goes back to the first 12', async () => {
@@ -505,8 +505,24 @@ describe('SearchPage Load more (Dan spec 2026-11-15: 12 a time, a new search goe
     expect(window.location.search).toBe('?q=gym');
   });
 
-  it('a shared ?page=2 link opens with 24 gyms', async () => {
-    window.history.replaceState(null, '', '/?page=2');
+  it('Load more is a real link to the next page that keeps the filters, so search engines reach every gym', async () => {
+    window.history.replaceState(null, '', '/?max=5000');
+    show(<SearchPage />);
+    await screen.findByText('Gym 01');
+    expect(screen.getByRole('link', { name: /load more/i }).getAttribute('href')).toBe('/?max=5000&page=2');
+    loadMore();
+    expect(screen.getByRole('link', { name: /load more/i }).getAttribute('href')).toBe('/?max=5000&page=3');
+  });
+
+  it('Ctrl-click on Load more is left to the browser (new tab), not handled on this page', async () => {
+    show(<SearchPage />);
+    await screen.findByText('Gym 01');
+    const notCancelled = fireEvent.click(screen.getByRole('link', { name: /load more/i }), { ctrlKey: true });
+    expect(notCancelled).toBe(true);
+    expect(names()).toHaveLength(12);
+  });
+
+  it('a shared ?page=2 link opens with 24 gyms', async () => {    window.history.replaceState(null, '', '/?page=2');
     show(<SearchPage />);
     await screen.findByText('Gym 01');
     expect(names()).toHaveLength(24);
@@ -524,7 +540,7 @@ describe('SearchPage Load more (Dan spec 2026-11-15: 12 a time, a new search goe
     fetchListings.mockResolvedValue(structuredClone(gyms));
     show(<SearchPage />);
     await screen.findByText('Alpha Gym');
-    expect(screen.queryByRole('button', { name: /load more/i })).toBeNull();
+    expect(screen.queryByRole('link', { name: /load more/i })).toBeNull();
   });
 });
 

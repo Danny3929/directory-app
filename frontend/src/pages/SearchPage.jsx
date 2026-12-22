@@ -417,9 +417,20 @@ export default function SearchPage({ favourites = [], onToggleFavourite }) {
           </ul>
           {hasMore && (
             <div className="load-more">
-              <button type="button" onClick={loadMore}>
+              {/* A real link to the next page (?page=2 opens with 24 gyms), so search
+                  engines can reach every gym and Ctrl-click opens a new tab. A plain
+                  click stays on this page and adds the next 12 in place. */}
+              <a
+                className="button-link"
+                href={`/${buildSearch({ ...filters, page: filters.page + 1 })}`}
+                onClick={(event) => {
+                  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                  event.preventDefault();
+                  loadMore();
+                }}
+              >
                 Load more gyms
-              </button>
+              </a>
             </div>
           )}
         </>
