@@ -273,3 +273,11 @@ Still unwritten: why the first real-browser save failed when 169 tests passed (a
 - Free tier: the Render instance sleeps (first request about 50 seconds); the free database is deleted on 31 Dec 2026.
 - Secret scan of 123 commits: only the two `.env.example` files were ever committed.
 - Not run by a person yet: phone check, phone enquiry, login with a typed password.
+
+## Slice notes: loading, empty and error states, design refresh step 13 (2026-12-22)
+- How checked: three local copies of the site, one with the real API, one pointed at a closed port (error), one at a server that never answers (loading). Screenshots at 390 px and 1440 px, light and dark.
+- Bug found: on phones the filters filled the first screen, so "No gyms match" and "Could not load gyms" were only seen after scrolling. Cause: the new two-column filters were still ~420 px tall. Fix: below 720 px the filters fold behind one "Filters and sort" button (aria-expanded, aria-controls) that shows how many are on; a price mistake keeps them open so its alert is seen. 720 px and up is unchanged.
+- Bug found: "Browse by area" only appeared once gyms loaded, pushing filters and results down (layout shift, counts against CLS in Joy's SEO guide). Fix: grey placeholder tiles the same size, hidden from screen readers.
+- Saved gyms page showed plain "Loading…" text instead of the grey cards the brief asks for; now matches the search page.
+- 6 new tests; each one failed when the feature was removed, then passed. 373 tests pass.
+- Flaky: under heavy load (three dev servers running) the full suite twice had one different test time out; both reran green alone and in two full reruns. Not a code bug, noted in case it repeats.
