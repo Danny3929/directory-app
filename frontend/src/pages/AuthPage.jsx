@@ -8,6 +8,19 @@ import { loginErrors, registerErrors, safeFrom, PASSWORD_MIN } from '../lib/acco
 // then the server's answer, which is the one that counts.
 const FIELDS = { login: ['email', 'password'], register: ['email', 'password', 'role'] };
 
+// Two choices are shown as two tappable options, not a drop-down that hides them.
+const ROLES = [
+  { value: 'visitor', label: 'Find a gym', hint: 'Browse gyms and send enquiries.' },
+  { value: 'owner', label: 'List my gym', hint: 'Add your gym, photos and prices, and read enquiries.' },
+];
+
+// One honest line under the heading: saved gyms live on this device, so no
+// account is needed for them.
+const INTRO = {
+  login: 'Gym owners: manage your listing and read enquiries.',
+  register: 'Free to join. You can save gyms without an account.',
+};
+
 export default function AuthPage({ mode }) {
   const id = useId();
   const { user, login, register } = useAuth();
@@ -105,6 +118,7 @@ export default function AuthPage({ mode }) {
     <main className="page auth">
       <title>{`${title} | Nairobi gyms`}</title>
       <h1>{title}</h1>
+      <p className="auth-intro muted">{INTRO[mode]}</p>
       {showBanner && (
         <div className="notice notice-error" role="alert" tabIndex={-1} ref={bannerRef}>
           <p>{serverError.message}</p>
@@ -127,21 +141,39 @@ export default function AuthPage({ mode }) {
           {errorText('password')}
         </div>
         {isRegister && (
-          <div className="field">
-            <label htmlFor={`${id}-role`}>I want to</label>
-            <select {...props('role')}>
-              <option value="">Choose…</option>
-              <option value="visitor">Find a gym</option>
-              <option value="owner">List my gym</option>
-            </select>
+          <fieldset className="role-choice">
+            <legend>I want to</legend>
+            <div className="role-options">
+              {ROLES.map((r, i) => (
+                <label className="role-option" key={r.value}>
+                  <input
+                    type="radio"
+                    name="role"
+                    value={r.value}
+                    checked={values.role === r.value}
+                    onChange={change}
+                    ref={i === 0 ? boxes.role : undefined}
+                    aria-labelledby={`${id}-role-${r.value}`}
+                    aria-invalid={Boolean(errors.role)}
+                    aria-describedby={[`${id}-role-${r.value}-hint`, errors.role && `${id}-role-error`]
+                      .filter(Boolean)
+                      .join(' ')}
+                  />
+                  <span className="role-option-text">
+                    <span className="role-option-title" id={`${id}-role-${r.value}`}>{r.label}</span>
+                    <span className="hint" id={`${id}-role-${r.value}-hint`}>{r.hint}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
             {errorText('role')}
-          </div>
+          </fieldset>
         )}
         <button type="submit" disabled={busy}>
           {busy ? 'Please wait…' : title}
         </button>
       </form>
-      <p>
+      <p className="auth-switch">
         {isRegister ? (
           <>Already have an account? <Link to="/login" state={location.state}>Log in</Link></>
         ) : (

@@ -1066,12 +1066,125 @@ button.danger {
 
 /* ---------- Log in and register ---------- */
 
+/* One narrow column. From 600 px it becomes a panel with a hairline border,
+   like the enquiry form on the gym page. */
 .auth {
-  max-width: 560px;
+  max-width: 480px;
+}
+
+@media (min-width: 600px) {
+  .auth {
+    margin-top: var(--space-2xl);
+    margin-bottom: var(--space-3xl);
+    padding: var(--space-xl);
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-md);
+  }
+}
+
+.auth h1 {
+  font-size: var(--font-xl);
+  margin-bottom: var(--space-sm);
+}
+
+.auth-intro {
+  margin: 0 0 var(--space-lg);
 }
 
 .auth form button[type='submit'] {
-  justify-self: start;
+  width: 100%;
+  margin-top: var(--space-sm);
+}
+
+.auth-switch {
+  margin: var(--space-lg) 0 0;
+  padding-top: var(--space-lg);
+  border-top: 1px solid var(--color-hairline);
+}
+
+/* "I want to": two tappable options instead of a drop-down. */
+.role-choice {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.role-choice legend {
+  margin-bottom: var(--space-xs);
+  padding: 0;
+  font-size: var(--font-sm);
+  font-weight: var(--weight-label);
+}
+
+.role-options {
+  display: grid;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-xs);
+}
+
+.role-option {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-ms);
+  min-height: var(--target-size);
+  padding: var(--space-ms) var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-weight: var(--weight-body);
+  cursor: pointer;
+  transition:
+    border-color var(--motion-duration) var(--motion-ease),
+    background-color var(--motion-duration) var(--motion-ease);
+}
+
+.role-option:hover {
+  border-color: var(--color-text);
+}
+
+/* Chosen = soft fill and ink border, like a chosen filter chip. */
+.role-option:has(input:checked) {
+  border-color: var(--color-text);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-soft-text);
+}
+
+.role-option:has(input:focus-visible) {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.role-option:has(input[aria-invalid='true']) {
+  border: 2px solid var(--color-danger);
+}
+
+.role-option input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  margin: 2px 0 0;
+  padding: 0;
+  border: 0;
+  accent-color: var(--color-accent);
+}
+
+.role-option input:focus-visible {
+  outline: none; /* the whole option shows the ring */
+}
+
+.role-option-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.role-option-title {
+  font-weight: var(--weight-label);
+}
+
+.role-option:has(input:checked) .hint {
+  color: var(--color-accent-soft-text);
 }
 
 /* Gym form tag ticks */
