@@ -386,3 +386,37 @@ Run on pagespeed.web.dev at 1:38-1:39 pm (the keyless PageSpeed API had used up 
 - Best Practices 96: "browser errors in the console" are the visitor's normal not-logged-in answers from the session check, `auth/me` 401 then `auth/refresh` 403. Harmless, but Chrome logs any 4xx as an error. A later fix would be for the API to answer 200 with "no user" for a visitor; not in this plan.
 - Phone CLS 0.059 on both pages: small but not zero; recheck after deploy, since step 13 added fixed-size placeholders for this.
 - Screenshot: `docs/screenshots/seo-pagespeed-gym-mobile-before.jpg`.
+
+## Summary: design refresh and SEO (Joy's two guides), 2026-12-22
+One place for Joy; details are in the slice notes above. Branch `design-refresh`, not pushed yet.
+
+**What changed**
+- Look: Dan chose look B, "neighbourhood guide" (Airbnb-like: white, photo-led, one purple accent); the brief is `frontend/DESIGN.md`. New tokens in light and dark, Plus Jakarta Sans served from the site, cropped WebP photos with alt text.
+- Every page restyled: top bar, search hero and filters (folding behind one button on phones), cards, loading, empty and error states, gym page, saved gyms, log in and sign up, all owner pages (tables become stacked cards on phones), motion that switches off for reduced motion.
+- SEO: its own title and description on every page; canonical link and Open Graph share tags with a 1200 x 630 share picture; `robots.txt` and a `sitemap.xml` of all 46 live gyms rebuilt on every deploy; "Load more" now a real link so crawlers reach every gym; noindex on not-found pages; ExerciseGym structured data on gym pages (valid in Google's Rich Results Test). Studio site: same head, sitemap and robots work on its own branch.
+- Search Console: both sites added as URL-prefix properties on Dan's Google account; the verification tag is in both pages and is checked after deploy.
+
+**AI mistakes (caught before shipping)**
+- Wrote a Photos hint that claimed something the code does not do (uploaded photo = card photo); removed after reading `gymImage.js`.
+- A top bar fix made the whole phone page 410 px wide on a 390 px screen; found by measuring, not by looking at the screenshot.
+- Share tags were first set a moment after the title changed, so a page could briefly pair a new title with the old description; caught by a test, fixed with a layout effect.
+- Wrote a test with a filter that only matched 20 gyms, so the "Load more" link rightly vanished and the test failed; the code was right, the test was wrong.
+- Ran tests from the wrong folder once, leaving a stray `node_modules` at the repo root; deleted after Dan's OK.
+
+**Accessibility findings, all fixed**
+- Search bar edge 1.35:1, below the 3:1 a field edge needs; now 3.45:1 (light) and 4.64:1 (dark). All 16 colour pairs checked by a test and in Chrome on 15 pages.
+- Reduced motion still zoomed photos and shrank buttons (as jumps); now no movement at all. Photo zoom no longer sticks after a tap on phones.
+- Sign up's role choice was a drop-down hiding its options; now two labelled options in a fieldset, errors linked and focused.
+- After a wrong password, typing again lost every letter but the first (focus jumped to the error banner); same bug in the gym form. Both fixed with tests that failed before.
+- Owner tables ran off phone screens; status shown by colour alone; unread marked only by colour. All fixed.
+- Not done: a full NVDA or Narrator listening pass on the gym and owner pages.
+
+**SEO findings**
+- Joy's four: no description (fixed), one title everywhere (fixed earlier), random Vercel name (README now uses only the production address; a clean name needs Dan's Vercel account), pages drawn by JavaScript (links audited, sitemap and structured data added; Google renders the pages, chat apps only see the site-wide preview).
+- PageSpeed before deploy: Performance 99-100, LCP 0.4-1.7 s, CLS 0-0.059, no real-user INP data yet. SEO 83 only because the fixes are not live.
+- Production sends no `x-robots-tag`. The old address `directory-app-two.vercel.app` is still live (duplicate site); canonical tags will point Google at the right one, and removing it needs Dan.
+
+**Open bugs found along the way**
+- `DetailPage.jsx` keys "Similar gyms" with the fixed text `#` instead of the gym's slug, so moving between gyms can briefly show the previous gym's similar list. One-line fix, waiting on Dan's OK.
+- Flaky test: the EnquiryForm focus tests fail about 1 run in 6, also on older commits; they pass on rerun.
+- Visitors' browsers log 401/403 from the session check (`auth/me`, `auth/refresh`); harmless, costs 4 points of Best Practices.
