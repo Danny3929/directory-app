@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 540" width="1000" height="540" role="img" aria-labelledby="t d">
   <title id="t">Architecture of the Nairobi gyms directory</title>
-  <desc id="d">A browser talks to the Vercel frontend, which proxies /api to the Django API on Render. The API uses PostgreSQL for data and Cloudinary for photos. Stripe takes the card payment from the browser, then calls the API webhook, and only that webhook marks a gym as featured.</desc>
+  <desc id="d">A browser talks to the Vercel frontend, which proxies /api to the Django API on Render. The API uses PostgreSQL on Neon for data and Cloudinary for photos. Stripe takes the card payment from the browser, then calls the API webhook, and only that webhook marks a gym as featured.</desc>
   <style>
     :root { --ink:#1f2933; --muted:#52606d; --bg:#ffffff; --ours:#e6f0ff; --ours-line:#1d4ed8; --store:#eef1f4; --store-line:#52606d; --pay:#fff4d6; --pay-line:#8a5a00; }
     text { font-family: Arial, Helvetica, sans-serif; fill: var(--ink); }
@@ -37,8 +37,8 @@
   <text x="620" y="258" class="s" text-anchor="middle">Django API (gunicorn)</text>
 
   <rect class="box store" x="820" y="110" width="150" height="80"/>
-  <text x="895" y="146" class="n" text-anchor="middle">PostgreSQL</text>
-  <text x="895" y="168" class="s" text-anchor="middle">gyms, boosts</text>
+  <text x="895" y="146" class="n" text-anchor="middle">Neon</text>
+  <text x="895" y="168" class="s" text-anchor="middle">PostgreSQL</text>
 
   <rect class="box store" x="820" y="290" width="150" height="80"/>
   <text x="895" y="326" class="n" text-anchor="middle">Cloudinary</text>

@@ -6,6 +6,8 @@ A searchable directory of gyms in and around Nairobi. You can search by name, fi
 
 This is Tasks 2 and 3 of my Crepton Tech trial (Directory Search UI, then Django REST API). The React frontend in `frontend/` reads its gyms from a Django REST API in `backend/`. The gym data started as a local JSON file and is now loaded into the database with `seed_listings`.
 
+**Case study:** [docs/CASE-STUDY.md](docs/CASE-STUDY.md) · **Architecture diagram:** [docs/architecture.svg](docs/architecture.svg) · **Demo video:** coming next
+
 **Live site:** https://directory-app-gtyc.vercel.app (the API is proxied through `/api`, so login cookies stay same-site). The first request after a quiet spell can take about 50 seconds because the free Render instance sleeps.
 
 > Everything here is made up: the gym names, addresses, coordinates and prices are invented. Photos are free Unsplash photos, credited in [CREDITS.md](CREDITS.md).
@@ -306,7 +308,7 @@ Owners can pay (Stripe **test mode** only) to feature a gym for 30 days. Feature
 - **Live backend:** https://directory-api-pbs2.onrender.com (health check: `/api/v1/health/`)
 - **Live frontend:** https://directory-app-gtyc.vercel.app
 - **Tested live on 2026-12-02 (Stripe test mode, card 4242):** one boost of "Moss Retest Gym". The success page said "waiting for Stripe" until the server confirmed. Stripe showed the `checkout.session.completed` delivery to the Render webhook as Delivered with HTTP 200. The gym's `is_featured` became true until 1 Jan 2027. The billing history page lists the boost as Paid, Ksh 500.
-- The Render free database `directory-db` is deleted by Render on 31 Dec 2026.
+- Database: PostgreSQL on Neon since 2026-12-22 (moved from Render's free database, which Render deletes on 31 Dec 2026).
 
 Only a signature-verified Stripe webhook marks a boost as paid. The success page only asks the server and never decides by itself. The webhook ignores event IDs it has already handled, so a repeat cannot extend a boost twice.
 
