@@ -40,8 +40,8 @@ Status is updated as the work lands. Repos: `directory-app` (gym directory) and 
 
 | What the guide asks for | Where it will be | Status |
 |---|---|---|
-| Meta description (none found) | `frontend/index.html` and per route | Not started |
-| Unique title and description for every route and every gym | Per-route head tags (React 19 built-in, no new library) | Not started |
+| Meta description (none found) | `frontend/index.html` and per route | Done (`97c5ee2`): a site-wide line in `index.html` for crawlers that skip JavaScript; each page swaps in its own |
+| Unique title and description for every route and every gym | Per-route head tags (React 19 built-in, no new library) | Done (`97c5ee2`): `components/PageMeta.jsx` on every route. A gym's line is built from its area, price and tags (`lib/meta.js`), cut at 160 characters on a whole word. Tests check one tag per page and no two alike; checked in headless Chrome on 5 pages |
 | Production address, not the long random one | README links point at the production address only | Not started |
 | Pages drawn by JavaScript: check rendered page, real `<a href>` links | URL Inspection notes in `NOTES.md`; link audit | Not started |
 | robots.txt and sitemap.xml with every gym page | `frontend/public/` (sitemap generated from the gym data) | Not started |
