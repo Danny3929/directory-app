@@ -31,6 +31,8 @@ describe('BillingPage', () => {
     listBoosts.mockResolvedValue({ results: [], next: null });
     mount();
     expect(await screen.findByText(/no boosts yet/i)).toBeTruthy();
+    // ...and gives the way forward: boosting starts from My gyms.
+    expect(screen.getByRole('link', { name: 'Go to my gyms' }).getAttribute('href')).toBe('/dashboard');
   });
 
   it('loads the next page', async () => {

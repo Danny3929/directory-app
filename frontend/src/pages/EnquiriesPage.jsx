@@ -47,7 +47,7 @@ export default function EnquiriesPage() {
       <title>Enquiries | Nairobi gyms</title>
       <Link className="back-link" to="/dashboard">← Back to my gyms</Link>
       <h1>Enquiries</h1>
-      {state.status === 'loading' && <p role="status">Loading your enquiries…</p>}
+      {state.status === 'loading' && <p role="status" className="hint">Loading your enquiries…</p>}
       {state.status === 'error' && (
         <div className="notice notice-error" role="alert">
           <p>{state.error}</p>
@@ -57,18 +57,16 @@ export default function EnquiriesPage() {
       {state.status === 'ready' && state.items.length === 0 && <p>No enquiries yet. Messages sent to your gyms will appear here.</p>}
       {state.status === 'ready' && state.items.length > 0 && (
         <>
-          <p role="status">{unread === 0 ? 'Everything shown is read.' : `${unread} unread shown.`}</p>
+          <p role="status" className="hint page-intro">{unread === 0 ? 'Everything shown is read.' : `${unread} unread shown.`}</p>
           <ul className="enquiry-list">
             {state.items.map((e) => (
               <li key={e.id} className={e.is_read ? 'enquiry' : 'enquiry enquiry-unread'}>
                 <p className="enquiry-head">
-                  <strong>{e.listing_name}</strong>
-                  {' · '}
-                  <span>{e.is_read ? 'Read' : 'Unread'}</span>
-                  {' · '}
-                  <time dateTime={e.created_at}>{new Date(e.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</time>
+                  <strong className="enquiry-gym">{e.listing_name}</strong>
+                  <span className={e.is_read ? 'status status-quiet' : 'status status-unread'}>{e.is_read ? 'Read' : 'Unread'}</span>
+                  <time className="enquiry-date" dateTime={e.created_at}>{new Date(e.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</time>
                 </p>
-                <p>From {e.name} (<a href={`mailto:${e.email}`}>{e.email}</a>)</p>
+                <p className="enquiry-from">From {e.name} (<a href={`mailto:${e.email}`}>{e.email}</a>)</p>
                 <p className="enquiry-message">{e.message}</p>
                 {!e.is_read && (
                   <button type="button" onClick={() => markRead(e.id)} aria-label={`Mark the message from ${e.name} as read`}>Mark as read</button>
@@ -78,7 +76,11 @@ export default function EnquiriesPage() {
             ))}
           </ul>
           {state.error && <div className="notice notice-error" role="alert"><p>{state.error}</p></div>}
-          {state.next && <button type="button" onClick={more} disabled={loadingMore}>{loadingMore ? 'Loading…' : 'Load more'}</button>}
+          {state.next && (
+            <div className="load-more">
+              <button type="button" onClick={more} disabled={loadingMore}>{loadingMore ? 'Loading…' : 'Load more'}</button>
+            </div>
+          )}
         </>
       )}
     </main>

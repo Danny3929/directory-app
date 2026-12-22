@@ -1267,18 +1267,91 @@ button.danger {
 }
 
 /* ---------- Owner area ---------- */
+/* Plain stacked sections, headings and tables (DESIGN.md "Owner pages"). */
+
+/* Heading on the left, the page's one main action on the right. */
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-bottom: var(--space-md);
+}
+
+.page-head h1 {
+  margin: 0;
+}
+
+.page-intro {
+  margin: 0 0 var(--space-lg);
+  max-width: var(--measure);
+}
 
 .dash-links {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-sm) var(--space-lg);
+  gap: var(--space-sm);
+  margin: 0 0 var(--space-xl);
 }
 
-.dash-links a {
-  display: inline-flex; /* min-height needs a box; inline links ignore it */
+.notice + .dash-links {
+  margin-top: var(--space-lg);
+}
+
+.dash-hint {
+  margin-bottom: var(--space-md);
+}
+
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.row-actions .button-link {
+  padding: 0 var(--space-md);
+}
+
+/* Delete: red words on an outline button, last in the row. */
+button.button-quiet-danger {
+  color: var(--color-danger);
+}
+
+button.button-quiet-danger:hover {
+  border-color: var(--color-danger);
+}
+
+/* A state in words with a small shape before it: filled = done, ring = waiting. */
+.status {
+  display: inline-flex;
   align-items: center;
-  min-height: var(--target-size);
+  gap: var(--space-sm);
   font-weight: var(--weight-label);
+}
+
+.status::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: currentColor;
+}
+
+.status-pending {
+  color: var(--color-warn);
+}
+
+.status-pending::before,
+.status-quiet::before {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+
+.status-quiet {
+  color: var(--color-muted);
+  font-weight: var(--weight-body);
 }
 
 .table-wrap {
@@ -1300,14 +1373,92 @@ button.danger {
   vertical-align: middle;
 }
 
-.dash-table tr:last-child td {
+.dash-table tbody tr:last-child > * {
   border-bottom: 0;
 }
 
-.dash-table th {
+/* Column headings are quiet; each row's gym name is the strongest text in it. */
+.dash-table thead th {
   color: var(--color-muted);
   font-size: var(--font-sm);
   font-weight: var(--weight-label);
+  background: var(--color-surface);
+}
+
+.dash-table tbody th {
+  color: var(--color-text);
+  font-weight: var(--weight-label);
+}
+
+.dash-table td > .badge {
+  display: flex;
+  width: fit-content;
+  margin-top: var(--space-xs);
+}
+
+/* Phones: each row becomes a small stacked card, with the column name before each value.
+   It stays a real table, so screen readers still read it as one. */
+@media (max-width: 719px) {
+  .dash-table-stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .dash-table-stack tr {
+    display: block;
+    padding: var(--space-md);
+    border-bottom: 1px solid var(--color-hairline);
+  }
+
+  .dash-table-stack tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .dash-table-stack th,
+  .dash-table-stack td {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+
+  .dash-table-stack tbody th {
+    margin-bottom: var(--space-sm);
+    font-size: var(--font-lg);
+  }
+
+  .dash-table-stack td {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: var(--space-sm);
+    align-items: center;
+    padding: var(--space-xs) 0;
+  }
+
+  .dash-table-stack td > .badge {
+    grid-column: 2;
+    margin-top: 0;
+    white-space: nowrap;
+  }
+
+  .dash-table-stack td::before {
+    content: attr(data-label);
+    color: var(--color-muted);
+    font-size: var(--font-sm);
+  }
+
+  /* The buttons need the full width, not a label column. */
+  .dash-table-stack td[data-label='Actions'] {
+    display: block;
+    padding-top: var(--space-ms);
+  }
+
+  .dash-table-stack td[data-label='Actions']::before {
+    content: none;
+  }
 }
 
 .dash-table a,
@@ -1351,41 +1502,223 @@ button.danger {
   justify-content: flex-end;
 }
 
-/* Photo manager */
-.photo-list {
+/* Gym form: one column of grouped sections, pairs side by side from 600 px. */
+.owner-form {
+  display: grid;
+  gap: var(--space-xl);
+  max-width: 720px;
+}
+
+.form-section {
+  display: grid;
+  gap: var(--space-md);
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-xl) 0 0;
+  border: 0;
+  border-top: 1px solid var(--color-hairline);
+}
+
+.form-section:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* Floated, so the legend lays out like a normal heading inside the grid. */
+.form-section > legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  font-size: var(--font-lg);
+  font-weight: var(--weight-heading);
+}
+
+.form-section textarea {
+  width: 100%;
+}
+
+.form-pair {
+  display: grid;
+  gap: var(--space-md);
+}
+
+@media (min-width: 600px) {
+  .form-pair {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Tags: tick boxes shaped like the search filter chips. */
+.tag-ticks {
   display: flex;
   flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.tag-ticks .check {
+  margin: 0;
+  padding: 0 var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition:
+    border-color var(--motion-duration) var(--motion-ease),
+    background-color var(--motion-duration) var(--motion-ease);
+}
+
+.tag-ticks .check:hover {
+  border-color: var(--color-text);
+}
+
+.tag-ticks .check:has(input:checked) {
+  border-color: var(--color-text);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-soft-text);
+}
+
+.tag-ticks .check:has(input:focus-visible) {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.tag-ticks .check input {
+  width: 18px;
+  min-height: 18px;
+  margin: 0;
+  padding: 0;
+}
+
+.tag-ticks .check input:focus-visible {
+  outline: none; /* the whole chip shows the ring */
+}
+
+.form-actions button[type='submit'] {
+  min-width: 12rem;
+}
+
+/* Photo manager: its own section under the form. */
+.photos,
+.photos-later {
+  max-width: 720px;
+  margin-top: var(--space-2xl);
+  padding-top: var(--space-xl);
+  border-top: 1px solid var(--color-hairline);
+}
+
+.photos h2 {
+  font-size: var(--font-lg);
+}
+
+.photo-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: var(--space-md);
+  margin: var(--space-md) 0 var(--space-lg);
   padding: 0;
   list-style: none;
+}
+
+.photo-tile {
+  display: grid;
+  gap: var(--space-sm);
 }
 
 .photo-list img,
 .photo-preview img {
   display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}
+
+.photo-preview img {
+  max-width: 240px;
+}
+
+/* The file picker's own button, drawn like the site's outline buttons. */
+.photo-pick input[type='file'] {
+  padding: var(--space-xs);
+  line-height: calc(var(--field-height) - 2 * var(--space-xs) - 2px);
+}
+
+.photo-pick input[type='file']::file-selector-button {
+  min-height: 36px;
+  margin-right: var(--space-md);
+  padding: 0 var(--space-md);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: var(--weight-label);
+  cursor: pointer;
+}
+
+.photo-preview {
+  display: grid;
+  gap: var(--space-md);
+  margin-top: var(--space-md);
+  padding: var(--space-lg);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-md);
 }
 
 /* Enquiries inbox */
 .enquiry-list {
   display: grid;
   gap: var(--space-md);
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .enquiry-list .enquiry {
-  padding: var(--space-md) var(--space-lg);
+  padding: var(--space-lg);
   border: 1px solid var(--color-hairline);
   border-radius: var(--radius-md);
 }
 
-/* Unread: a thick bar on the left plus the words on the button, not colour alone. */
+/* Unread: a thick ink bar plus the word "Unread", not colour alone. Ink, not purple:
+   purple is kept for things you can press. */
 .enquiry-list .enquiry-unread {
-  border-left: 4px solid var(--color-accent);
+  border-left: 4px solid var(--color-text);
 }
 
-.enquiry-message {
+.enquiry-list .enquiry p {
+  margin: 0;
+}
+
+.enquiry-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-md);
+}
+
+.enquiry-gym {
+  font-size: var(--font-md);
+}
+
+.enquiry-date {
+  color: var(--color-muted);
+  font-size: var(--font-sm);
+}
+
+.enquiry-list .enquiry .enquiry-from {
+  margin: var(--space-xs) 0 var(--space-ms);
+  color: var(--color-muted);
+  font-size: var(--font-sm);
+}
+
+.enquiry-list .enquiry .enquiry-message {
+  max-width: var(--measure);
+  margin-bottom: var(--space-md);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+.enquiry-list .enquiry .enquiry-message:last-child {
+  margin-bottom: 0;
 }

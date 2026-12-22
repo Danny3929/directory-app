@@ -35,17 +35,23 @@ export default function BillingPage() {
       <title>Billing history | Nairobi gyms</title>
       <Link className="back-link" to="/dashboard">← Back to my gyms</Link>
       <h1>Billing history</h1>
-      {state.status === 'loading' && <p role="status">Loading your boosts…</p>}
+      <p className="hint page-intro">Each boost shows a gym first in search for 30 days. Only Stripe's confirmation marks one as paid.</p>
+      {state.status === 'loading' && <p role="status" className="hint">Loading your boosts…</p>}
       {state.error && (
         <div className="notice notice-error" role="alert">
           <p>{state.error}</p>
           {state.status === 'error' && <Link to="/dashboard/billing" reloadDocument>Try again</Link>}
         </div>
       )}
-      {state.status === 'ready' && state.items.length === 0 && <p>No boosts yet. Boost a published gym from My gyms.</p>}
+      {state.status === 'ready' && state.items.length === 0 && (
+        <div className="empty-state">
+          <p>No boosts yet. Boost a published gym from My gyms.</p>
+          <Link className="button-link" to="/dashboard">Go to my gyms</Link>
+        </div>
+      )}
       {state.items.length > 0 && (
         <div className="table-wrap">
-          <table className="dash-table">
+          <table className="dash-table dash-table-stack">
             <caption className="sr-only">Your boosts</caption>
             <thead>
               <tr><th scope="col">Gym</th><th scope="col">Date</th><th scope="col">Amount</th><th scope="col">Status</th><th scope="col">Featured until</th></tr>
@@ -54,10 +60,12 @@ export default function BillingPage() {
               {state.items.map((b) => (
                 <tr key={b.id}>
                   <th scope="row">{b.listing_name}</th>
-                  <td><time dateTime={b.created_at}>{dateText(b.created_at)}</time></td>
-                  <td>Ksh {b.amount_ksh.toLocaleString('en-GB')}</td>
-                  <td>{STATUS[b.status] ?? b.status}</td>
-                  <td>{b.featured_until ? <time dateTime={b.featured_until}>{dateText(b.featured_until)}</time> : '–'}</td>
+                  <td data-label="Date"><time dateTime={b.created_at}>{dateText(b.created_at)}</time></td>
+                  <td data-label="Amount">Ksh {b.amount_ksh.toLocaleString('en-GB')}</td>
+                  <td data-label="Status">
+                    <span className={b.status === 'paid' ? 'status' : 'status status-pending'}>{STATUS[b.status] ?? b.status}</span>
+                  </td>
+                  <td data-label="Featured until">{b.featured_until ? <time dateTime={b.featured_until}>{dateText(b.featured_until)}</time> : '–'}</td>
                 </tr>
               ))}
             </tbody>

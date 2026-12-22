@@ -18,8 +18,8 @@ function Cancelled() {
     <main className="page">
       <title>Boost cancelled | Nairobi gyms</title>
       <h1>Boost cancelled</h1>
-      <p>No payment was taken and your gym is unchanged.</p>
-      <p className="dash-links"><Link to="/dashboard">Back to my gyms</Link></p>
+      <div className="notice"><p>No payment was taken and your gym is unchanged.</p></div>
+      <p className="dash-links"><Link className="button-link button-primary" to="/dashboard">Back to my gyms</Link></p>
     </main>
   );
 }
@@ -55,7 +55,7 @@ function Success() {
       <title>Boost payment | Nairobi gyms</title>
       <h1>Boost payment</h1>
       {/* One live region, so a screen reader hears each change of state. */}
-      <div role="status">
+      <div role="status" className={state.status === 'slow' ? 'notice notice-warn' : 'notice'} hidden={state.status === 'error'}>
         {state.status === 'waiting' && <p>Waiting for Stripe to confirm your payment…</p>}
         {state.status === 'paid' && (
           <p>Confirmed. <strong>{state.boost.listing_name}</strong> is featured until {dateText(state.boost.featured_until)}.</p>
@@ -67,9 +67,8 @@ function Success() {
       </div>
       {state.status === 'error' && <div className="notice notice-error" role="alert"><p>{state.error}</p></div>}
       <p className="dash-links">
-        <Link to="/dashboard">Back to my gyms</Link>
-        {' · '}
-        <Link to="/dashboard/billing">Billing history</Link>
+        <Link className="button-link button-primary" to="/dashboard">Back to my gyms</Link>
+        <Link className="button-link" to="/dashboard/billing">Billing history</Link>
       </p>
     </main>
   );
