@@ -432,3 +432,13 @@ One place for Joy; details are in the slice notes above. Branch `design-refresh`
 - Result: test card 4242, Ksh 500 boost of "Riverside Strength Club". Stripe CLI shows `checkout.session.completed` forwarded, Django answered 200, gym featured until 11 Feb 2027, success page said "Confirmed". Screenshot: `docs/boost-local-confirmed.jpg`.
 - Tried to break it: fake signature 400; no signature 400; same event resent by Stripe got 200 but changed nothing (featured date the same, still one processed event). Checkout for an unpublished gym 400; for another owner's gym 404.
 - Mistake (AI): the first payment never reached the server. The Stripe CLI was logged in to a different sandbox than the key in `backend/.env`, so it listened to the wrong account. Fix: start `stripe listen` with `--api-key` from the same `.env`. The unconfirmed first checkout stays "pending", which is correct: only the webhook marks a boost paid.
+
+## Database move: Render free Postgres to Neon (2026-12-22)
+- Why: Render deletes free databases after 30 days; ours was due to go on 31 Dec 2026. Neon's free plan has no expiry.
+- Where: Neon project `nairobi-gyms`, AWS US East 1 (N. Virginia), the same region as the Render server, Postgres 18 (same as before). Direct connection, not the pooler, because Django keeps its own connections open.
+- How: `manage.py migrate` built the empty tables on Neon from the same 22 migrations; then every table was copied with Postgres COPY in one transaction and the id counters were moved past the copied rows.
+- Checked: all 18 tables have the same row counts (46 gyms, 106 photos, 3 users, 2 enquiries, 1 boost); gyms, users, enquiries, boosts and photos are identical row for row (hash of each table).
+- Switch: only `DATABASE_URL` changed in Render's settings. The address is a secret: it never went into git, chat or a file in the repo.
+- After: the live API returns 46 gyms, Neon shows the server's own queries, and the live site lists 46 gyms.
+- Not yet checked: log in and a save on the live site after the switch (needs a real sign-in by Dan).
+- Fallback: the old Render database stays untouched until Render removes it on 31 Dec.
