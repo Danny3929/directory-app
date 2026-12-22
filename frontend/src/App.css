@@ -343,7 +343,8 @@ button.danger {
   gap: var(--space-sm);
   max-width: 640px;
   padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-lg);
-  border: 1px solid var(--color-hairline);
+  /* --color-border, not hairline: the edge is what shows this is a field (3:1, WCAG 1.4.11). */
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-full);
   background: var(--color-bg);
   box-shadow: var(--shadow-search);

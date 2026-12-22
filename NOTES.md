@@ -307,3 +307,11 @@ Still unwritten: why the first real-browser save failed when 169 tests passed (a
 - Phone bug: photo zoom was a plain `:hover`, and a tap on a phone counts as hover, so a photo could stay zoomed. The zoom now also needs `(hover: hover)`. Not checked on a real phone: headless phone emulation still reports hover, so this is checked by the rule condition, not by tapping.
 - Smooth scrolling is also switched off for reduced motion (`scroll-behavior: auto`).
 - New `src/motion.test.js` (3 tests) reads the stylesheets, since jsdom cannot apply media queries. All 3 failed on the old stylesheets. 378 tests pass, lint clean apart from the old AuthContext warning.
+
+## Slice notes: contrast, design refresh step 19 (2026-12-22)
+- Token maths: all 16 brief pairs pass in light and dark (text 5.05 to 16.2:1, field and button edges 3.22 to 4.64:1). Now guarded by `src/contrast.test.js` (33 checks; 3 failed when I set muted to #999999 and put the hairline back on the search bar).
+- Real browser check: a script in headless Chrome read the colour of every piece of text and every field edge on 15 pages (home, gym page, saved gyms, log in, sign up, not found and all owner pages), light and dark, plus home at 390 px. It blends see-through colours and faded elements before measuring.
+- Accessibility bug found: the search bar edge used the hairline colour, 1.35:1 in light and about 1.6:1 in dark, below the 3:1 a field edge needs (WCAG 1.4.11). The shadow helps the eye but does not count. Now uses `--color-border` (3.45:1 light, 4.64:1 dark).
+- Not a bug: the "Within" distance box has a faint edge while it is switched off (no ZIP yet). WCAG exempts switched-off controls; its text passes and the hint under it says why.
+- Checked by hand, because the script cannot see photos: the "Featured" badge and the heart button sit on their own solid disc, so they keep 15.9:1 whatever the photo.
+- The known flaky EnquiryForm timeout came back once in the full run while Chrome was busy; it passed on both reruns. 411 tests pass, lint clean apart from the old AuthContext warning.
