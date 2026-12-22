@@ -30,7 +30,12 @@ const zips = [
   { zip: '00100', label: 'Nairobi CBD', lat: -1.2864, lng: 36.8172 },
 ];
 
-const names = () => screen.queryAllByRole('heading', { level: 2 }).map((h) => h.textContent);
+// Gym names: the h2s inside the results grid (the page has other h2s, like "Browse by area").
+const names = () =>
+  screen
+    .queryAllByRole('heading', { level: 2 })
+    .filter((h) => h.closest('.gym-grid'))
+    .map((h) => h.textContent);
 const type = (label, value) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
 // Type in the search box, then press Enter, which searches at once (no 0.3 s wait).
 const searchNow = (value) => {
@@ -103,11 +108,22 @@ describe('SearchPage search box waits for a pause (debounce, Dan picked 0.3 s)',
 });
 
 describe('SearchPage photos', () => {
-  it('has a top band with the headline; its photo is decorative (empty alt)', async () => {
+  it('has the headline, and area tiles that are real links with decorative photos', async () => {
     const { container } = show(<SearchPage />);
-    expect(screen.getByRole('heading', { level: 1, name: /find a gym in nairobi/i })).toBeTruthy();
-    expect(container.querySelector('.hero-photo').getAttribute('alt')).toBe('');
-    await screen.findByText('Alpha Gym');
+    expect(screen.getByRole('heading', { level: 1, name: /gyms near home or work/i })).toBeTruthy();
+    const tile = await screen.findByRole('link', { name: /kilimani\s*3 gyms/i });
+    expect(tile.getAttribute('href')).toBe('/?q=Kilimani');
+    expect(container.querySelector('.area-tile img').getAttribute('alt')).toBe('');
+  });
+
+  it('an area tile searches that area and is marked as the one you are in', async () => {
+    show(<SearchPage />);
+    fireEvent.click(await screen.findByRole('link', { name: /kilimani/i }));
+    await vi.waitFor(() => expect(window.location.search).toBe('?q=Kilimani'));
+    await vi.waitFor(() =>
+      expect(screen.getByRole('link', { name: /kilimani/i }).getAttribute('aria-current')).toBe('true'),
+    );
+    expect(names()).toEqual(['Beta Gym', 'Alpha Gym', 'Gamma Boxing']);
   });
 
   it('puts a lazy-loaded photo with alt text on every card', async () => {
@@ -377,7 +393,7 @@ describe('SearchPage price range (Dan spec 2026-11-15: Min and Max boxes, overla
     expect(names()).toEqual(expect.arrayContaining(['Alpha Gym', 'Beta Gym']));
     expect(names()).toHaveLength(2);
     expect(window.location.search).toBe('?max=4000');
-    // Beta (3,000 – 5,000) is shown but marked; Alpha (up to 2,500) is not.
+    // Beta (3,000 to 5,000) is shown but marked; Alpha (up to 2,500) is not.
     expect(screen.getAllByText(/some plans over ksh 4,000/i)).toHaveLength(1);
   });
 
@@ -435,7 +451,7 @@ describe('SearchPage Load more (Dan spec 2026-11-15: 12 a time, a new search goe
       ...gym(i + 1, `Gym ${String(i + 1).padStart(2, '0')}`, -1.29, 36.78, 2000),
       tags: i < 20 ? ['boxing'] : ['yoga'],
     }));
-  const loadMore = () => fireEvent.click(screen.getByRole('button', { name: /load more/i }));
+  const loadMore = () => fireEvent.click(screen.getByRole('link', { name: /load more/i }));
   beforeEach(() => fetchListings.mockResolvedValue(many()));
 
   it('shows the first 12 and says how many there are in all', async () => {
@@ -461,8 +477,9 @@ describe('SearchPage Load more (Dan spec 2026-11-15: 12 a time, a new search goe
     loadMore();
     loadMore();
     expect(names()).toHaveLength(30);
-    expect(screen.getByText('30 gyms')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /load more/i })).toBeNull();
+    // The result count, not the "30 gyms" under the area tile.
+    expect(screen.getByText('30 gyms', { selector: '.result-count' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: /load more/i })).toBeNull();
   });
 
   it('Dan’s case: 36 showing, then tick Boxing, goes back to the first 12', async () => {
@@ -488,8 +505,24 @@ describe('SearchPage Load more (Dan spec 2026-11-15: 12 a time, a new search goe
     expect(window.location.search).toBe('?q=gym');
   });
 
-  it('a shared ?page=2 link opens with 24 gyms', async () => {
-    window.history.replaceState(null, '', '/?page=2');
+  it('Load more is a real link to the next page that keeps the filters, so search engines reach every gym', async () => {
+    window.history.replaceState(null, '', '/?max=5000');
+    show(<SearchPage />);
+    await screen.findByText('Gym 01');
+    expect(screen.getByRole('link', { name: /load more/i }).getAttribute('href')).toBe('/?max=5000&page=2');
+    loadMore();
+    expect(screen.getByRole('link', { name: /load more/i }).getAttribute('href')).toBe('/?max=5000&page=3');
+  });
+
+  it('Ctrl-click on Load more is left to the browser (new tab), not handled on this page', async () => {
+    show(<SearchPage />);
+    await screen.findByText('Gym 01');
+    const notCancelled = fireEvent.click(screen.getByRole('link', { name: /load more/i }), { ctrlKey: true });
+    expect(notCancelled).toBe(true);
+    expect(names()).toHaveLength(12);
+  });
+
+  it('a shared ?page=2 link opens with 24 gyms', async () => {    window.history.replaceState(null, '', '/?page=2');
     show(<SearchPage />);
     await screen.findByText('Gym 01');
     expect(names()).toHaveLength(24);
@@ -507,7 +540,7 @@ describe('SearchPage Load more (Dan spec 2026-11-15: 12 a time, a new search goe
     fetchListings.mockResolvedValue(structuredClone(gyms));
     show(<SearchPage />);
     await screen.findByText('Alpha Gym');
-    expect(screen.queryByRole('button', { name: /load more/i })).toBeNull();
+    expect(screen.queryByRole('link', { name: /load more/i })).toBeNull();
   });
 });
 
@@ -536,5 +569,55 @@ describe('SearchPage loading skeletons', () => {
     show(<SearchPage />);
     await screen.findByText('Alpha Gym');
     expect(document.querySelectorAll('.card-skeleton')).toHaveLength(0);
+  });
+});
+
+describe('SearchPage area row placeholder (no jump when gyms arrive)', () => {
+  it('holds the place of "Browse by area" with hidden grey tiles while loading', () => {
+    fetchListings.mockReturnValue(new Promise(() => {}));
+    fetchZips.mockReturnValue(new Promise(() => {}));
+    show(<SearchPage />);
+    const tiles = document.querySelectorAll('.skeleton-area');
+    expect(tiles).toHaveLength(5);
+    expect(tiles[0].closest('section').getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('swaps the grey tiles for the real area links', async () => {
+    show(<SearchPage />);
+    await screen.findByRole('link', { name: /kilimani/i });
+    expect(document.querySelectorAll('.skeleton-area')).toHaveLength(0);
+  });
+});
+
+describe('SearchPage "Filters and sort" button (phones fold the filters away)', () => {
+  const button = () => screen.getByRole('button', { name: /filters and sort/i });
+
+  it('starts closed, opens and closes, and points at the filters', async () => {
+    show(<SearchPage />);
+    await screen.findByText('Alpha Gym');
+    expect(button().getAttribute('aria-expanded')).toBe('false');
+    expect(button().getAttribute('aria-controls')).toBe('filters');
+    expect(document.getElementById('filters').dataset.open).toBe('false');
+    fireEvent.click(button());
+    expect(button().getAttribute('aria-expanded')).toBe('true');
+    expect(document.getElementById('filters').dataset.open).toBe('true');
+    fireEvent.click(button());
+    expect(button().getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('says how many filters are on, so a closed panel never hides them', async () => {
+    window.history.replaceState(null, '', '/?sort=cheapest&max=2500');
+    show(<SearchPage />);
+    await screen.findByText('Beta Gym');
+    expect(button().textContent).toBe('Filters and sort (2 on)');
+  });
+
+  it('stays open while the price boxes have a mistake, so the message is seen', async () => {
+    show(<SearchPage />);
+    await screen.findByText('Alpha Gym');
+    type(/min ksh/i, '5000');
+    type(/max ksh/i, '1000');
+    expect(button().getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByRole('alert').textContent).toMatch(/min/i);
   });
 });

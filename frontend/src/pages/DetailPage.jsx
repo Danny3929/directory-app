@@ -8,7 +8,11 @@ import { DetailSkeleton } from '../components/Skeletons.jsx';
 import { fetchListing, fetchSimilarListings } from '../api/listings.js';
 import { gymImage } from '../lib/gymImage.js';
 import { formatPrice } from '../lib/price.js';
+import { tagLabel } from '../lib/tags.js';
 import { backLink } from '../lib/route.js';
+import { gymDescription, gymJsonLd } from '../lib/meta.js';
+import PageMeta from '../components/PageMeta.jsx';
+import JsonLd from '../components/JsonLd.jsx';
 
 // One gym in full. The page asks the fake API for it by slug and shows one of:
 // loading, error (with Try again), not found, or the gym.
@@ -23,14 +27,14 @@ export default function DetailPage({ slug, favourites = [], onToggleFavourite })
   // Each answer remembers which load it belongs to; until the current one
   // answers, the section shows 'loading' (no setState inside the effect).
   const [similarTry, setSimilarTry] = useState(0);
-  const similarKey = `#`;
+  const similarKey = `${slug}#${similarTry}`;
   const [similarAnswer, setSimilarAnswer] = useState(null);
   const similar =
     similarAnswer?.key === similarKey ? similarAnswer : { status: 'loading', gyms: [] };
 
   useEffect(() => {
     let cancelled = false;
-    const key = `#`;
+    const key = `${slug}#${similarTry}`;
     fetchSimilarListings(slug)
       .then((gyms) => !cancelled && setSimilarAnswer({ key, status: 'ready', gyms }))
       .catch((err) => !cancelled && setSimilarAnswer({ key, status: 'error', gyms: [], error: err.message }));
@@ -69,8 +73,14 @@ export default function DetailPage({ slug, favourites = [], onToggleFavourite })
 
   return (
     <main className="page">
-      {/* React moves <title> into the page head: it is the browser tab's name. */}
-      <title>{`${status === 'ready' ? gym.name : titles[status]} | Nairobi gyms`}</title>
+      {/* Tab name and search-result line; the gym's own facts once it has loaded. */}
+      <PageMeta
+        title={`${status === 'ready' ? gym.name : titles[status]} | Nairobi gyms`}
+        description={status === 'ready' ? gymDescription(gym) : undefined}
+        noindex={status === 'notfound'}
+      />
+      {/* Facts Google can read as a business listing (address, map point, prices). */}
+      {status === 'ready' && <JsonLd data={gymJsonLd(gym, image)} />}
       {/* Goes back to the same search (or saved gyms) the visitor came from. */}
       <Link className="back-link" to={back.to}>
         ← {back.label}
@@ -100,37 +110,39 @@ export default function DetailPage({ slug, favourites = [], onToggleFavourite })
       )}
 
       {status === 'ready' && (
-        <article className="detail">
-          <div className="card-top">
-            <h1>{gym.name}</h1>
-            {gym.isFeatured && <span className="badge">Featured</span>}
-            {onToggleFavourite && (
-              <FavouriteButton
-                gymName={gym.name}
-                isFavourite={favourites.includes(gym.id)}
-                onToggle={() => onToggleFavourite(gym.id)}
-              />
+        // Laptop: the gym on the left, the enquiry form beside it. Phone: one column.
+        <div className="detail-layout">
+          <article className="detail">
+            <div className="detail-head">
+              <h1>{gym.name}</h1>
+              {gym.isFeatured && <span className="badge">Featured</span>}
+              {onToggleFavourite && (
+                <FavouriteButton
+                  gymName={gym.name}
+                  isFavourite={favourites.includes(gym.id)}
+                  onToggle={() => onToggleFavourite(gym.id)}
+                />
+              )}
+            </div>
+            <p className="muted detail-place">
+              {gym.address}, {gym.area}, {gym.city}
+            </p>
+            <PhotoGallery photos={photos} gymName={gym.name} />
+            <p className="detail-price">
+              <span>{formatPrice(gym)} a month</span>
+            </p>
+            <p className="detail-text">{gym.description}</p>
+            {gym.tags?.length > 0 && (
+              <ul className="tags" aria-label="Tags">
+                {gym.tags.map((tag) => (
+                  <li key={tag}>{tagLabel(tag)}</li>
+                ))}
+              </ul>
             )}
-          </div>
-          <PhotoGallery photos={photos} gymName={gym.name} />
-          <p className="muted">
-            {gym.address}, {gym.area}, {gym.city}
-          </p>
-          <p className="card-facts">
-            <span>{formatPrice(gym)} a month</span>
-          </p>
-          <p>{gym.description}</p>
-          {gym.tags?.length > 0 && (
-            <ul className="tags" aria-label="Tags">
-              {gym.tags.map((tag) => (
-                <li key={tag}>{tag}</li>
-              ))}
-            </ul>
-          )}
-        </article>
+          </article>
+          <EnquiryForm key={slug} slug={slug} gymName={gym.name} />
+        </div>
       )}
-
-      {status === 'ready' && <EnquiryForm key={slug} slug={slug} gymName={gym.name} />}
 
       {/* Shown while loading or failed; hidden only once we know there are none. */}
       {status === 'ready' && (similar.status !== 'ready' || similar.gyms.length > 0) && (

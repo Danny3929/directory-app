@@ -1,4 +1,5 @@
-// How a gym's monthly price is shown, e.g. "Ksh 3,000 – 4,500".
+// How a gym's monthly price is shown, e.g. "Ksh 3,000 to 4,500".
+// "to", not a dash: it is the brief's wording and screen readers say it clearly.
 // priceMin is the cheapest plan, priceMax the dearest. Plain function, no React.
 
 // 4000 -> '4,000'
@@ -7,7 +8,7 @@ const ksh = formatKsh;
 
 export function formatPrice({ priceMin, priceMax }) {
   if (priceMax == null || priceMax === priceMin) return `Ksh ${ksh(priceMin)}`;
-  return `Ksh ${ksh(priceMin)} – ${ksh(priceMax)}`;
+  return `Ksh ${ksh(priceMin)} to ${ksh(priceMax)}`;
 }
 
 // The dearest plan; a gym with no priceMax has only its starting price.

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { listBoosts } from '../api/billing.js';
+import PageMeta from '../components/PageMeta.jsx';
 
 const TRIES = 10;
 const WAIT_MS = 3000;
@@ -16,10 +17,10 @@ export default function BoostResultPage({ outcome }) {
 function Cancelled() {
   return (
     <main className="page">
-      <title>Boost cancelled | Nairobi gyms</title>
+      <PageMeta title="Boost cancelled | Nairobi gyms" description="The boost payment was cancelled. No money was taken and the gym listing is unchanged." />
       <h1>Boost cancelled</h1>
-      <p>No payment was taken and your gym is unchanged.</p>
-      <p className="dash-links"><Link to="/dashboard">Back to my gyms</Link></p>
+      <div className="notice"><p>No payment was taken and your gym is unchanged.</p></div>
+      <p className="dash-links"><Link className="button-link button-primary" to="/dashboard">Back to my gyms</Link></p>
     </main>
   );
 }
@@ -52,10 +53,10 @@ function Success() {
 
   return (
     <main className="page">
-      <title>Boost payment | Nairobi gyms</title>
+      <PageMeta title="Boost payment | Nairobi gyms" description="Checking that the boost payment went through, so the gym shows as featured in search." />
       <h1>Boost payment</h1>
       {/* One live region, so a screen reader hears each change of state. */}
-      <div role="status">
+      <div role="status" className={state.status === 'slow' ? 'notice notice-warn' : 'notice'} hidden={state.status === 'error'}>
         {state.status === 'waiting' && <p>Waiting for Stripe to confirm your payment…</p>}
         {state.status === 'paid' && (
           <p>Confirmed. <strong>{state.boost.listing_name}</strong> is featured until {dateText(state.boost.featured_until)}.</p>
@@ -67,9 +68,8 @@ function Success() {
       </div>
       {state.status === 'error' && <div className="notice notice-error" role="alert"><p>{state.error}</p></div>}
       <p className="dash-links">
-        <Link to="/dashboard">Back to my gyms</Link>
-        {' · '}
-        <Link to="/dashboard/billing">Billing history</Link>
+        <Link className="button-link button-primary" to="/dashboard">Back to my gyms</Link>
+        <Link className="button-link" to="/dashboard/billing">Billing history</Link>
       </p>
     </main>
   );

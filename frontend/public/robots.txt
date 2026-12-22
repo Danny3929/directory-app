@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /dashboard
+Disallow: /api/
+
+Sitemap: https://directory-app-gtyc.vercel.app/sitemap.xml

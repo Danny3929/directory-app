@@ -6,7 +6,7 @@ A searchable directory of gyms in and around Nairobi. You can search by name, fi
 
 This is Tasks 2 and 3 of my Crepton Tech trial (Directory Search UI, then Django REST API). The React frontend in `frontend/` reads its gyms from a Django REST API in `backend/`. The gym data started as a local JSON file and is now loaded into the database with `seed_listings`.
 
-**Live site:** https://directory-app-two.vercel.app
+**Live site:** https://directory-app-gtyc.vercel.app (the API is proxied through `/api`, so login cookies stay same-site). The first request after a quiet spell can take about 50 seconds because the free Render instance sleeps.
 
 > Everything here is made up: the gym names, addresses, coordinates and prices are invented. Photos are free Unsplash photos, credited in [CREDITS.md](CREDITS.md).
 
@@ -79,7 +79,7 @@ npm run dev        # opens on http://localhost:5173
 
 `VITE_API_URL` in `frontend/.env` is the address of the API. If the backend is stopped, the pages show "Could not load gyms. Please try again."
 
-Test commands: `python -m pytest` inside `backend/` (76 tests) and `npm test` inside `frontend/` (263 tests).
+Test commands: `python -m pytest` inside `backend/` (200 tests, checked 2026-12-05) and `npm test` inside `frontend/` (363 tests, checked 2026-12-05).
 
 Other frontend commands, all run inside `frontend/`:
 
@@ -158,7 +158,7 @@ Only published gyms are shown. Hidden gyms give 404. Every error has the same sh
 | `CORS_ALLOWED_ORIGINS` | comma-separated frontend addresses |
 | `DATABASE_URL` | optional; leave out to use `backend/db.sqlite3` |
 
-**Backend tests:** `python -m pytest` inside `backend/` runs 76 tests (enquiries 18, listings 13, seed command 9, distance and featured rules 9, models 7, settings 7, tags/health/docs 6, admin 5). They cover each filter, the distance radius, 12 per page, enquiry checks, the 5-per-hour limit, a query count limit (`django_assert_max_num_queries`), and hidden gyms. To prove they can fail, I broke the all-or-nothing seed, the hidden-gym rule and the price-overlap rule on purpose, and a test failed each time.
+**Backend tests:** `python -m pytest` inside `backend/` runs 200 tests today; the Task 3 part was 76 (enquiries 18, listings 13, seed command 9, distance and featured rules 9, models 7, settings 7, tags/health/docs 6, admin 5). They cover each filter, the distance radius, 12 per page, enquiry checks, the 5-per-hour limit, a query count limit (`django_assert_max_num_queries`), and hidden gyms. To prove they can fail, I broke the all-or-nothing seed, the hidden-gym rule and the price-overlap rule on purpose, and a test failed each time.
 
 **Known limits**
 
@@ -185,7 +185,7 @@ The search and filter rules are plain functions in `src/lib/`, tested on their o
 
 ## Tests
 
-`npm test` output from Task 2 (19 files, 245 tests; it is now 263 with the API tests, and the commands are above):
+`npm test` output from Task 2 (19 files, 245 tests; it is now 363 with the API, accounts and billing tests, and the commands are above):
 
 ```
  RUN  v5.1.0 C:/Users/hp/crepton/directory-app/frontend
@@ -231,7 +231,7 @@ In real Chrome, at phone width (390 px) and on desktop, and on a real Android ph
 
 - **Keyboard only:** tabbing through the search, gym and saved pages, the focus frame was always visible and focus never got stuck. Load more with Enter moved focus to gym 13, and "Back to search" brought back all 24 gyms.
 - **Reload and shared links:** 11 different addresses (filters, `?page=3`, a broken page number, Min above Max, an unknown ZIP, no results, a load error, a missing gym, a missing page) each looked the same after a reload. None of them scrolled sideways.
-- **Live site:** the home page, `?q=yoga`, `?zip=abc` and a photo file all return 200 on https://directory-app-two.vercel.app (checked 2026-11-20 by request only; the look was not re-checked on a screen).
+- **Live site:** the home page, `?q=yoga`, `?zip=abc` and a photo file all return 200 on the production address https://directory-app-gtyc.vercel.app (rechecked 2026-12-22 by request only; first checked 2026-11-20 on an older address that is no longer the one to use).
 - **Screen reader data (2026-11-20):** I printed the accessibility tree Chrome gives a screen reader for the search, gym and saved pages (a small script kept outside this repo). Every box has a label, filter and save buttons say on or off, the result count is announced politely, photos have descriptions, and the enquiry form is a named region. One problem, since fixed: on the search page the headings jumped from level 1 to level 3; they now go 1, 2, and 3 under Similar gyms.
 - **Narrator check (2026-11-20, partly done):** Windows Narrator read the search page in Chrome while I recorded it and transcribed the recording. It announced every label, the control types (edit, combo box, toggle button) and the tag counts. Dan listened and found the pacing slightly off but clear. Covered only the search form and tags (first 14 Tab stops). A transcript can miss words: "Within" and "Beginner" did not appear in it, so that is unconfirmed.
 - **Not checked yet:** Narrator or NVDA on the gym cards, save buttons, gym detail page and saved page.
@@ -303,8 +303,10 @@ I built this with an AI assistant. Here is where it went wrong and how I noticed
 
 Owners can pay (Stripe **test mode** only) to feature a gym for 30 days. Featured gyms show a badge and sort first.
 
-- **Live backend:** _added after the Render deploy_
-- **Live frontend:** _added after the Vercel deploy_
+- **Live backend:** https://directory-api-pbs2.onrender.com (health check: `/api/v1/health/`)
+- **Live frontend:** https://directory-app-gtyc.vercel.app
+- **Tested live on 2026-12-02 (Stripe test mode, card 4242):** one boost of "Moss Retest Gym". The success page said "waiting for Stripe" until the server confirmed. Stripe showed the `checkout.session.completed` delivery to the Render webhook as Delivered with HTTP 200. The gym's `is_featured` became true until 1 Jan 2027. The billing history page lists the boost as Paid, Ksh 500.
+- The Render free database `directory-db` is deleted by Render on 31 Dec 2026.
 
 Only a signature-verified Stripe webhook marks a boost as paid. The success page only asks the server and never decides by itself. The webhook ignores event IDs it has already handled, so a repeat cannot extend a boost twice.
 
@@ -327,4 +329,4 @@ Only a signature-verified Stripe webhook marks a boost as paid. The success page
 
 ### Secret scan of the git history
 
-Checked on 2026-11-20 across all 116 commits on all branches: no `sk_live_`, `rk_live_` or real `whsec_` strings and no committed `.env` files. Only `backend/.env.example` and `frontend/.env.example` were ever added (names, no values). The `sk_test_fake` and `whsec_test_fake` strings in the tests are made-up values, marked `# allow-commit-check`. Command used: `git log --all -p -G"(sk_test_|whsec_|rk_live|AKIA)"`.
+Re-checked on 2026-12-02 across all 123 commits on all branches, with the values hidden in the output. Matches were only the code that rejects live keys, its test (a made-up `sk_live_` plus `x` padding) and this README text; no real key, `whsec_` secret or Cloudinary URL. Only the two `.env.example` files were ever committed and are the only `.env` files tracked now. Earlier check, 2026-11-20 across 116 commits: no `sk_live_`, `rk_live_` or real `whsec_` strings and no committed `.env` files. Only `backend/.env.example` and `frontend/.env.example` were ever added (names, no values). The `sk_test_fake` and `whsec_test_fake` strings in the tests are made-up values, marked `# allow-commit-check`. Command used: `git log --all -p -G"(sk_test_|whsec_|rk_live|AKIA)"`.

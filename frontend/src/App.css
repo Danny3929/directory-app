@@ -1,121 +1,597 @@
-/* --page-width: one value for the page and the top menu, so they line up. */
+/* Look B, "Neighbourhood guide" (frontend/DESIGN.md). Values come from the
+   tokens in index.css; nothing here is a one-off colour or size. */
+
+/* --page-width: one value for the page and the top bar, so they line up. */
 :root {
   --page-width: 1200px;
+  --page-pad: var(--space-md);
 }
+
+@media (min-width: 768px) {
+  :root {
+    --page-pad: var(--space-lg);
+  }
+}
+
+@media (min-width: 1100px) {
+  :root {
+    --page-pad: var(--space-xl);
+  }
+}
+
+/* ---------- Page and type ---------- */
 
 .page {
   max-width: var(--page-width);
   margin: 0 auto;
-  padding: var(--space-lg) var(--space-md);
+  padding: var(--space-lg) var(--page-pad) var(--space-3xl);
+}
+
+h1,
+h2,
+h3 {
+  font-weight: var(--weight-heading);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
 }
 
 h1 {
   font-size: var(--font-xl);
-  line-height: 1.2;
+  letter-spacing: -0.02em;
   margin: 0 0 var(--space-lg);
 }
 
-/* Gym names on cards: h2 on the search and saved pages, h3 under Similar gyms. */
-.card-top h2,
-.card-top h3 {
+h2 {
   font-size: var(--font-lg);
-  line-height: 1.2;
+  margin: 0 0 var(--space-md);
+}
+
+h3 {
+  font-size: var(--font-md);
   margin: 0;
+}
+
+@media (min-width: 768px) {
+  h1 {
+    font-size: var(--font-2xl);
+  }
+}
+
+p {
+  max-width: var(--measure);
+}
+
+a {
+  color: var(--color-accent);
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--color-accent-hover);
 }
 
 .muted {
   color: var(--color-muted);
 }
 
-/* Controls: stacked on phones, three across on wide screens. */
-.controls {
-  display: grid;
-  gap: var(--space-md);
-  margin-bottom: var(--space-lg);
-}
-
-@media (min-width: 720px) {
-  .controls {
-    grid-template-columns: 2fr 1fr 1fr 1fr;
-  }
-}
-
-/* Laptops: Price joins the first row (Search, ZIP, Within, Sort by, Price),
-   so the gym cards start higher up the screen. */
-@media (min-width: 1100px) {
-  .controls {
-    grid-template-columns: 2fr 1fr 1fr 1fr 2fr;
-  }
-}
-
-/* min-width: 0 lets a field shrink with its grid column; without it a select
-   keeps its text width and pokes out past the screen edge (seen at 768px). */
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-  min-width: 0;
-}
-
-.field select {
-  width: 100%;
-  min-width: 0;
-}
-
-/* Tag chips: a full-width row under the other controls. */
-.field-tags {
-  grid-column: 1 / -1;
-  margin: 0;
+/* Text only screen readers get. */
+.visually-hidden,
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
   padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
   border: 0;
 }
 
-/* Same look as the other field labels. */
-.field-tags legend {
-  margin-bottom: var(--space-xs);
-  padding: 0;
-  font-size: var(--font-sm);
-  font-weight: 600;
+/* ---------- Top bar ---------- */
+
+.site-header {
+  border-bottom: 1px solid var(--color-hairline);
+  background: var(--color-bg);
 }
 
-.tag-chips {
+.site-header-inner {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-xs);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  align-items: center;
+  gap: var(--space-sm) var(--space-lg);
+  max-width: var(--page-width);
+  min-height: 64px;
+  margin: 0 auto;
+  padding: var(--space-sm) var(--page-pad);
 }
 
-/* At least 44px tall so it is easy to tap on a phone. */
-.chip {
-  min-height: 44px;
+.brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-size);
+  color: var(--color-text);
+  font-size: var(--font-lg);
+  font-weight: var(--weight-heading);
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.brand:hover {
+  color: var(--color-text);
+}
+
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-xs);
+  flex: 1;
+}
+
+.site-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-size);
+  padding: 0 var(--space-sm);
+  color: var(--color-muted);
+  font-size: var(--font-sm);
+  font-weight: var(--weight-label);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  transition: color var(--motion-duration) var(--motion-ease);
+}
+
+.site-nav a:hover {
+  color: var(--color-text);
+}
+
+/* The current page: ink text AND a line under it, not a colour alone. */
+.site-nav a[aria-current='page'] {
+  color: var(--color-text);
+  border-bottom-color: var(--color-text);
+}
+
+.nav-account {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-xs);
+  margin-left: auto;
+}
+
+.nav-user {
+  padding: 0 var(--space-sm);
+  color: var(--color-muted);
+  font-size: var(--font-sm);
+  overflow-wrap: anywhere;
+}
+
+/* Phones: brand on its own line, the links under it on ONE row that scrolls
+   sideways (like the area row), so an owner's bar is two rows, not four.
+   The email is hidden from sight only; screen readers still hear who is logged in. */
+@media (max-width: 599px) {
+  .site-nav {
+    flex-basis: 100%;
+    flex-wrap: nowrap;
+    min-width: 0;
+    /* Holds the hidden email, so it cannot widen the page past the screen. */
+    position: relative;
+    margin-left: calc(-1 * var(--space-sm));
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .site-nav > a,
+  .nav-account > * {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .nav-account {
+    flex-wrap: nowrap;
+    margin-left: 0;
+  }
+
+  .nav-user {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* ---------- Controls (shared) ---------- */
+
+label {
+  font-size: var(--font-sm);
+  font-weight: var(--weight-label);
+}
+
+input,
+select,
+textarea,
+button {
+  font: inherit;
+}
+
+input,
+select {
+  min-height: var(--field-height);
   padding: 0 var(--space-md);
   border: 1px solid var(--color-border);
-  border-radius: 999px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-text);
 }
 
-/* Pressed is shown by fill AND a tick, not by colour alone. */
-.chip[aria-pressed='true'] {
+textarea {
+  padding: var(--space-ms) var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-text);
+  resize: vertical;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--color-muted);
+  opacity: 1;
+}
+
+/* Buttons: outline by default (secondary); submit buttons and .button-primary are filled. */
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  min-height: var(--target-size);
+  padding: 0 var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-weight: var(--weight-label);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-duration) var(--motion-ease),
+    border-color var(--motion-duration) var(--motion-ease),
+    transform var(--motion-duration) var(--motion-ease);
+}
+
+button:hover {
+  border-color: var(--color-text);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  button:active {
+    transform: scale(0.97);
+  }
+}
+
+button[type='submit'],
+.button-primary {
+  padding: 0 var(--space-lg);
   border-color: var(--color-accent);
   background: var(--color-accent);
   color: var(--color-accent-text);
 }
 
-.chip[aria-pressed='true']::before {
+button[type='submit']:hover,
+.button-primary:hover {
+  border-color: var(--color-accent-hover);
+  background: var(--color-accent-hover);
+}
+
+button:disabled,
+select:disabled,
+input:disabled {
+  cursor: not-allowed;
+  opacity: 1;
+  border-color: var(--color-hairline);
+  background: var(--color-surface);
+  color: var(--color-muted);
+  transform: none;
+}
+
+button.danger {
+  border: 2px solid var(--color-danger);
+  background: var(--color-bg);
+  color: var(--color-danger);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 0; /* lets a field shrink with its grid column */
+}
+
+.field select,
+.field input {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Small helper text under a field. */
+.hint {
+  margin: 0;
+  font-size: var(--font-sm);
+  color: var(--color-muted);
+}
+
+/* An error hint: the words say what is wrong; red only adds to it. */
+.hint-error {
+  color: var(--color-danger);
+}
+
+/* A wrong box: thicker red border as well as its error text. */
+[aria-invalid='true'] {
+  border: 2px solid var(--color-danger);
+}
+
+/* ---------- Search page ---------- */
+
+.intro {
+  padding-top: var(--space-xl);
+}
+
+.intro h1 {
+  max-width: 16ch;
+  margin-bottom: var(--space-sm);
+}
+
+.lead {
+  margin: 0 0 var(--space-lg);
+  color: var(--color-muted);
+  font-size: var(--font-md);
+}
+
+@media (min-width: 768px) {
+  .intro {
+    padding-top: var(--space-2xl);
+  }
+
+  .lead {
+    font-size: var(--font-lg);
+  }
+}
+
+/* The pill search: the one shadow in the site. */
+.search-pill {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  max-width: 640px;
+  padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-lg);
+  /* --color-border, not hairline: the edge is what shows this is a field (3:1, WCAG 1.4.11). */
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-bg);
+  box-shadow: var(--shadow-search);
+}
+
+.search-pill:focus-within {
+  border-color: var(--color-text);
+}
+
+.search-pill input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--target-size);
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+/* The ring goes round the whole pill instead (focus-within above). */
+.search-pill input:focus-visible {
+  outline: none;
+}
+
+.search-pill:has(input:focus-visible) {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.search-pill button {
+  min-height: var(--field-height);
+  border-radius: var(--radius-full);
+}
+
+/* Browse by area */
+.areas {
+  margin-top: var(--space-2xl);
+}
+
+.area-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 132px;
+  gap: var(--space-md);
+  margin: 0 calc(-1 * var(--page-pad));
+  padding: var(--space-xs) var(--page-pad) var(--space-sm);
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--page-pad); /* snapped tiles keep the page margin */
+  scrollbar-width: thin;
+}
+
+.area-row li {
+  scroll-snap-align: start;
+}
+
+@media (min-width: 900px) {
+  .area-row {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-auto-columns: auto;
+    margin: 0;
+    padding: var(--space-xs) 0 0;
+    overflow: visible;
+  }
+
+  .area-tile img {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+.area-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.area-tile:hover {
+  color: var(--color-text);
+}
+
+.area-tile img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  margin-bottom: var(--space-sm);
+  border-radius: var(--radius-md);
+  object-fit: cover;
+  background: var(--color-surface);
+  transition: transform var(--motion-duration) var(--motion-ease);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .area-tile:hover img {
+    transform: scale(1.03);
+  }
+}
+
+.area-name {
+  font-weight: var(--weight-label);
+}
+
+.area-tile:hover .area-name {
+  text-decoration: underline;
+}
+
+.area-count {
+  color: var(--color-muted);
+  font-size: var(--font-sm);
+}
+
+/* The area you are looking at: a ring round its photo and a tick before its name. */
+.area-tile[aria-current='true'] img {
+  outline: 3px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+.area-tile[aria-current='true'] .area-name::before {
   content: '✓ ';
 }
 
-/* Price: one group with a Min and a Max box side by side, even on phones. */
-.field-price {
+/* Filters: two across on phones (so the gyms start sooner), four on tablets,
+   one row on laptops. */
+.filters {
+  margin: var(--space-2xl) 0 var(--space-lg);
+  padding-top: var(--space-lg);
+  border-top: 1px solid var(--color-hairline);
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md) var(--space-sm);
+}
+
+/* Phones: one "Filters and sort" button opens and closes the filters, so the
+   results (or "no gyms", or "could not load") start on the first screen. */
+.filters-toggle {
+  padding: 0 var(--space-lg);
+  border-radius: var(--radius-full);
+}
+
+.filters-toggle::after {
+  content: '';
+  width: 0.5em;
+  height: 0.5em;
+  margin-top: -0.25em;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform var(--motion-duration) var(--motion-ease);
+}
+
+.filters-toggle[aria-expanded='true']::after {
+  margin-top: 0.25em;
+  transform: rotate(-135deg);
+}
+
+@media (max-width: 719px) {
+  .controls {
+    margin-top: var(--space-md);
+  }
+
+  .controls[data-open='false'] {
+    display: none;
+  }
+}
+
+@media (min-width: 720px) {
+  .filters-toggle {
+    display: none;
+  }
+}
+
+/* Phones: Sort by and Price take the full width; the tag chips scroll sideways. */
+@media (max-width: 719px) {
+  .controls > .field:nth-child(3),
+  .field-price {
+    grid-column: 1 / -1;
+  }
+
+  .field-tags .tag-chips {
+    flex-wrap: nowrap;
+    margin: 0 calc(-1 * var(--page-pad));
+    padding: 0 var(--page-pad) var(--space-xs);
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  .tag-chips li {
+    flex-shrink: 0;
+  }
+}
+
+@media (min-width: 720px) {
+  .controls {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .controls {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 2fr);
+  }
+}
+
+.field-price,
+.field-tags {
+  min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
-  min-width: 0;
+}
+
+.field-price legend,
+.field-tags legend {
+  margin-bottom: var(--space-xs);
+  padding: 0;
+  font-size: var(--font-sm);
+  font-weight: var(--weight-label);
 }
 
 @media (min-width: 720px) {
@@ -130,112 +606,141 @@ h1 {
   }
 }
 
-.field-price legend {
-  margin-bottom: var(--space-xs);
-  padding: 0;
-  font-size: var(--font-sm);
-  font-weight: 600;
-}
-
 .price-boxes {
   display: grid;
-  /* minmax(0, 1fr): let the columns shrink below an input's natural ~20-character width. */
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-sm);
 }
 
-/* The Min/Max labels sit under the group heading, so they are lighter. */
+/* Min/Max sit under the group heading, so they are lighter. */
 .price-boxes label {
-  font-weight: 400;
+  font-weight: var(--weight-body);
+  color: var(--color-muted);
 }
 
-.price-boxes input {
-  width: 100%;
-  min-width: 0;
+.field-tags {
+  grid-column: 1 / -1;
 }
 
-/* Small helper text under a field, e.g. why the radius box is off. */
-.hint {
+.tag-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
   margin: 0;
-  font-size: 0.875rem;
-  color: var(--color-muted);
+  padding: 0;
+  list-style: none;
 }
 
-/* An error hint: the words say what is wrong; red only adds to it. */
-.hint-error {
-  color: var(--color-danger);
-}
-
-/* A switched-off control must look off, not only ignore clicks. */
-select:disabled {
-  cursor: not-allowed;
-  background: var(--color-surface);
-  color: var(--color-muted);
-}
-
-label {
-  font-size: var(--font-sm);
-  font-weight: 600;
-}
-
-input,
-select,
-button {
-  font: inherit;
+.chip {
   min-height: var(--target-size);
   padding: 0 var(--space-md);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg);
+  border-radius: var(--radius-full);
+  background: transparent;
   color: var(--color-text);
+  font-size: var(--font-sm);
+  font-weight: var(--weight-label);
 }
 
-button {
-  cursor: pointer;
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-  color: var(--color-accent-text);
-  font-weight: 600;
+/* Chosen: soft fill, ink border AND a tick, not colour alone. */
+.chip[aria-pressed='true'] {
+  border-color: var(--color-text);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-soft-text);
 }
 
-/* Load more sits centred under the grid, with room above it. */
-.load-more {
-  display: flex;
-  justify-content: center;
-  margin-top: var(--space-lg);
+.chip[aria-pressed='true']::before {
+  content: '✓';
 }
 
-/* Notices carry meaning with words and a border, not colour alone. */
+.result-count,
+.page > p.muted[aria-live] {
+  margin: 0 0 var(--space-md);
+  font-size: var(--font-sm);
+}
+
+/* ---------- Notices ---------- */
+
+/* Meaning is carried by words and a bar on the left, not colour alone. */
 .notice {
-  padding: var(--space-md);
-  border: 2px solid var(--color-border);
-  border-radius: var(--radius-md);
+  max-width: 720px;
+  margin-bottom: var(--space-lg);
+  padding: var(--space-md) var(--space-lg);
+  border-left: 4px solid var(--color-text);
+  border-radius: var(--radius-sm);
   background: var(--color-surface);
-  margin-bottom: var(--space-md);
 }
 
 .notice > p {
-  margin: 0 0 var(--space-sm);
+  margin: 0 0 var(--space-ms);
+}
+
+.notice > p:last-child {
+  margin-bottom: 0;
+}
+
+.notice h1 {
+  font-size: var(--font-xl);
+  margin-bottom: var(--space-sm);
 }
 
 .notice-warn {
-  border-color: var(--color-warn);
-  background: var(--color-warn-bg);
-  color: var(--color-warn);
+  border-left-color: var(--color-warn);
 }
 
 .notice-error {
-  border-color: var(--color-danger);
-  background: var(--color-danger-bg);
+  border-left-color: var(--color-danger);
+}
+
+.notice-error > p:first-child {
   color: var(--color-danger);
+  font-weight: var(--weight-label);
+}
+
+/* A page with nothing to show yet: what is missing, then the way forward. */
+.empty-state {
+  max-width: var(--measure);
+}
+
+.empty-state > p {
+  margin: 0 0 var(--space-sm);
+}
+
+.empty-state > .button-link {
+  margin-top: var(--space-md);
+}
+
+/* A link that looks like a button (it goes somewhere, so it stays a link). */
+.button-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--target-size);
+  padding: 0 var(--space-lg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  font-weight: var(--weight-label);
+  text-decoration: none;
+  transition: background-color var(--motion-duration) var(--motion-ease);
+}
+
+.button-link.button-primary,
+.button-link.button-primary:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+.button-link.button-primary:hover {
+  border-color: var(--color-accent-hover);
 }
 
 .zip-list,
 .tags,
 .gym-grid {
-  list-style: none;
   margin: 0;
   padding: 0;
+  list-style: none;
 }
 
 .zip-list {
@@ -244,257 +749,312 @@ button {
   gap: var(--space-sm);
 }
 
+/* ---------- Gym cards: photo, then text; no box ---------- */
+
 .gym-grid {
   display: grid;
-  gap: var(--space-md);
+  gap: var(--space-xl) var(--space-lg);
 }
 
 @media (min-width: 720px) {
   .gym-grid {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-/* Laptops: three cards per row, with shorter photos (2:1 instead of 16:9),
-   so a whole row of cards fits on the screen. */
 @media (min-width: 1100px) {
   .gym-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-
-  .gym-grid .card-photo {
-    aspect-ratio: 2 / 1;
-  }
 }
 
 .card {
-  padding: var(--space-md);
-  border: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  animation: card-in var(--motion-duration) var(--motion-ease) both;
+}
+
+/* A saved gym that was removed: a grey tile where its photo would be. */
+.card-gone {
+  align-self: start;
+  justify-content: space-between;
+  gap: var(--space-md);
+  aspect-ratio: 4 / 3; /* same frame as a card photo */
+  padding: var(--space-lg);
   border-radius: var(--radius-md);
   background: var(--color-surface);
-  overflow: hidden; /* keeps the photo inside the rounded corners */
 }
 
-/* Photo fills the top of the card, edge to edge, always 16:9. */
+@media (min-width: 1100px) {
+  .card-gone {
+    aspect-ratio: 3 / 2;
+  }
+}
+
+.card-gone > p {
+  margin: 0;
+}
+
+.card-gone > button {
+  align-self: flex-start;
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.card-media {
+  position: relative;
+  margin-bottom: var(--space-ms);
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+/* No photo: the label and heart sit in a plain row instead of over a picture. */
+.card-media-empty {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: var(--space-sm);
+}
+
 .card-photo {
   display: block;
-  width: calc(100% + 2 * var(--space-md));
-  max-width: none;
+  width: 100%;
   height: auto;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 4 / 3;
   object-fit: cover;
-  margin: calc(-1 * var(--space-md)) calc(-1 * var(--space-md)) var(--space-md);
-  background: var(--color-border);
+  transition: transform var(--motion-duration) var(--motion-ease);
 }
 
+@media (min-width: 1100px) {
+  .card-photo {
+    aspect-ratio: 3 / 2;
+  }
+}
+
+/* Zoom only with a real mouse (a tap on a phone would leave it stuck) and only
+   for visitors who have not asked for less motion. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .card:hover .card-photo {
+    transform: scale(1.03);
+  }
+}
+
+/* Label and heart over the photo; white pills keep them readable on any picture. */
+.card-media:not(.card-media-empty) .badge {
+  position: absolute;
+  top: var(--space-ms);
+  left: var(--space-ms);
+}
+
+.card-media:not(.card-media-empty) .fav-button {
+  position: absolute;
+  top: var(--space-sm);
+  right: var(--space-sm);
+}
+
+.card-top h2,
+.card-top h3 {
+  font-size: var(--font-md);
+  font-weight: var(--weight-label);
+  line-height: 1.3;
+  margin: 0;
+}
+
+/* The gym name is the link; the whole name area is easy to hit. */
+.card-top a {
+  display: inline-block;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.card-top a:hover {
+  color: var(--color-text);
+  text-decoration: underline;
+}
+
+.card p {
+  margin: var(--space-xs) 0 0;
+}
+
+.card-place {
+  font-size: var(--font-sm);
+}
+
+.card-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-md);
+  font-weight: var(--weight-label);
+}
+
+/* Over-budget note: words carry the meaning; colour only helps. */
+.price-note {
+  color: var(--color-warn);
+  font-weight: var(--weight-body);
+}
+
+.card-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  color: var(--color-muted);
+  font-size: var(--font-sm);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  min-height: 24px;
+  padding: 0 var(--space-sm);
+  border-radius: var(--radius-full);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: var(--font-xs);
+  font-weight: var(--weight-label);
+}
+
+/* Tags are plain muted words ("Classes · Women's"), not pills: a pill looks like
+   a filter chip you can press, and these cannot be pressed (DESIGN.md, Gym card). */
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: var(--space-xs);
+  color: var(--color-muted);
+  font-size: var(--font-sm);
+}
+
+.tags li + li::before {
+  /* The dot is decoration: the empty alt text after "/" keeps screen readers quiet
+     (they already hear a list). The first line is for browsers without alt text. */
+  content: '·';
+  content: '·' / '';
+  padding: 0 var(--space-sm);
+}
+
+/* Heart: a round white button; filled heart when saved (shape, not only colour). */
+.fav-button {
+  width: var(--target-size);
+  min-width: var(--target-size);
+  padding: 0;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-full);
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.fav-button[aria-pressed='true'] {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+/* Load more sits centred under the grid. */
+.load-more {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-2xl);
+}
+
+/* ---------- Detail page ---------- */
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-size);
+  margin-bottom: var(--space-sm);
+  color: var(--color-text);
+  font-size: var(--font-sm);
+  font-weight: var(--weight-label);
+  text-decoration: none;
+}
+
+.back-link:hover {
+  color: var(--color-text);
+  text-decoration: underline;
+}
+
+.detail-layout {
+  display: grid;
+  gap: var(--space-2xl);
+}
+
+@media (min-width: 1000px) {
+  .detail-layout {
+    grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr);
+    align-items: start;
+  }
+}
+
+.detail-head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-md);
+}
+
+.detail-head h1 {
+  margin: 0;
+}
+
+.detail-head .badge {
+  margin-top: var(--space-ms);
+  border: 1px solid var(--color-hairline);
+}
+
+.detail-head .fav-button {
+  margin-left: auto;
+}
+
+.detail-place {
+  margin: var(--space-xs) 0 var(--space-lg);
+}
+
+.detail-price {
+  margin: var(--space-lg) 0 var(--space-sm);
+  font-size: var(--font-lg);
+  font-weight: var(--weight-heading);
+}
+
+.detail-text {
+  margin: 0;
+}
+
+/* Gallery */
 .detail-photo {
   display: block;
   width: 100%;
   height: auto;
   aspect-ratio: 16 / 9;
   object-fit: cover;
-  margin: var(--space-sm) 0 var(--space-md);
-  border-radius: var(--radius-sm);
-  background: var(--color-border);
-}
-
-/* Search page top band: photo with the headline over it. */
-.hero {
-  position: relative;
-  display: flex;
-  align-items: center;
-  min-height: 220px;
-  margin-bottom: var(--space-lg);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  background: var(--color-hero-shade);
-}
-
-.hero-photo {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 70% 30%;
-}
-
-/* Dark shade on the left so white text stays readable over the bright photo. */
-.hero::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, var(--color-hero-shade) 0%, var(--color-hero-shade) 50%, transparent 90%);
-}
-
-.hero-text {
-  position: relative;
-  z-index: 1;
-  max-width: 28rem;
-  padding: var(--space-lg);
-  color: var(--color-hero-text);
-}
-
-.hero-text h1 {
-  margin: 0 0 var(--space-sm);
-}
-
-.hero-text p {
-  margin: 0;
-  font-size: var(--font-lg);
-}
-
-@media (max-width: 480px) {
-  .hero {
-    min-height: 180px;
-  }
-
-  .hero::after {
-    background: var(--color-hero-shade);
-  }
-}
-
-.card p {
-  margin: var(--space-sm) 0 0;
-}
-
-.card-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: var(--space-sm);
-}
-
-/* Over-budget note on a card: words carry the meaning; colour only helps. */
-.price-note {
-  color: var(--color-warn);
-  font-weight: 400;
-}
-
-.card-facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-md);
-  font-weight: 600;
-}
-
-.badge {
-  flex-shrink: 0;
-  padding: 0 var(--space-sm);
-  border: 1px solid var(--color-accent);
-  border-radius: var(--radius-sm);
-  color: var(--color-accent);
-  font-size: var(--font-sm);
-  font-weight: 600;
-}
-
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-xs);
-  margin-top: var(--space-sm);
-}
-
-.tags li {
-  padding: 0 var(--space-sm);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  font-size: var(--font-sm);
-}
-
-/* Detail page */
-.back-link {
-  display: inline-block;
-  margin-bottom: var(--space-md);
-  color: var(--color-accent);
-  font-weight: 600;
-}
-
-/* The gym itself stays 960px wide (the photos are 960px), even though the
-   page around it is now 1200px, so its photo is not blown up and too tall. */
-.detail {
-  max-width: 960px;
-  padding: var(--space-md);
-  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
 }
 
-.detail h1 {
-  margin-bottom: var(--space-sm);
-}
-
-.fav-button {
-  margin-left: auto;
-  min-width: var(--target-size);
-  min-height: var(--target-size);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg);
-  color: var(--color-text);
-  font-size: var(--font-lg);
-  cursor: pointer;
-}
-.fav-button[aria-pressed='true'] {
-  background: var(--color-danger-bg);
-  color: var(--color-danger);
-  border-color: var(--color-danger);
-}
-.fav-button:focus-visible {
-  outline: 3px solid var(--color-accent);
-  outline-offset: 2px;
-}
-
-/* Top menu on every page. The page you are on gets aria-current="page"
-   from NavLink, so the style follows the same signal screen readers get. */
-.site-nav {
-  display: flex;
-  gap: var(--space-sm);
-  max-width: var(--page-width);
-  margin: 0 auto;
-  padding: var(--space-sm) var(--space-md) 0;
-}
-
-.site-nav a {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--target-size);
-  padding: 0 var(--space-md);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  color: var(--color-accent);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-/* Filled, not only a colour change, so the current page is clear to everyone. */
-.site-nav a[aria-current='page'] {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-  color: var(--color-accent-text);
-}
-
-/* ---- Detail page: gallery, enquiry form, similar gyms (step 8) ---- */
 .gallery-count {
-  margin: 0 0 var(--space-xs);
+  margin: var(--space-sm) 0;
   font-size: var(--font-sm);
 }
 
-/* Thumbnails wrap onto a second row on a narrow phone instead of overflowing. */
 .gallery-thumbs {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-sm);
-  margin-bottom: var(--space-md);
 }
 
 .gallery-thumb {
-  padding: 0;
   width: 96px;
-  min-height: var(--target-size);
+  padding: 0;
   overflow: hidden;
-  border: 2px solid var(--color-border);
-  cursor: pointer;
+  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
 }
 
 .gallery-thumb img {
@@ -505,58 +1065,63 @@ button {
   object-fit: cover;
 }
 
-/* The photo showing gets a thick accent frame, not only a colour change:
-   the thicker border is visible to people who cannot tell the colours apart. */
+/* The photo showing: a thick ink frame, visible without telling colours apart. */
 .gallery-thumb[aria-pressed='true'] {
-  border: 4px solid var(--color-accent);
+  border: 3px solid var(--color-text);
 }
 
-.enquiry,
-.similar {
-  margin-top: var(--space-xl);
+/* Enquiry form: a panel beside the gym on laptops. */
+.detail-layout .enquiry {
+  padding: var(--space-lg);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-md);
 }
 
-.enquiry form {
+@media (min-width: 1000px) {
+  .detail-layout .enquiry {
+    position: sticky;
+    top: var(--space-lg);
+  }
+}
+
+.enquiry form,
+.auth form {
   display: grid;
   gap: var(--space-md);
   max-width: 560px;
 }
 
-textarea {
-  font: inherit;
-  padding: var(--space-sm) var(--space-md);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg);
-  color: var(--color-text);
-  resize: vertical;
-}
-
-/* A wrong box gets a thicker red border as well as its error text. */
-.enquiry [aria-invalid='true'] {
-  border: 2px solid var(--color-danger);
-}
-
 .enquiry button[type='submit'] {
-  justify-self: start;
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-  color: var(--color-accent-text);
-  cursor: pointer;
+  width: 100%;
 }
 
-/* Loading skeletons: grey shapes where the content will appear. */
+.similar {
+  margin-top: var(--space-3xl);
+  padding-top: var(--space-2xl);
+  border-top: 1px solid var(--color-hairline);
+}
+
+/* ---------- Loading skeletons ---------- */
+
 .skeleton {
-  background: var(--color-border);
-  opacity: 0.35;
   border-radius: var(--radius-sm);
+  background: var(--color-surface);
   animation: skeleton-pulse 1.4s ease-in-out infinite;
 }
 
+.card-skeleton {
+  animation: none;
+}
+
 .skeleton-photo {
-  aspect-ratio: 16 / 9;
   width: 100%;
-  margin-bottom: var(--space-md);
+  aspect-ratio: 4 / 3;
+  margin-bottom: var(--space-ms);
+  border-radius: var(--radius-md);
+}
+
+.detail-skeleton .skeleton-photo {
+  aspect-ratio: 16 / 9;
 }
 
 .skeleton-line {
@@ -573,93 +1138,262 @@ textarea {
   width: 40%;
 }
 
+/* Same size as the real area tiles and heading, so nothing moves when they arrive. */
+.skeleton-heading {
+  width: 12rem;
+  height: var(--font-xl);
+  margin-bottom: var(--space-md);
+}
+
+.skeleton-area {
+  aspect-ratio: 1;
+  margin-bottom: var(--space-sm);
+  border-radius: var(--radius-md);
+}
+
+@media (min-width: 900px) {
+  .skeleton-area {
+    aspect-ratio: 4 / 3;
+  }
+}
+
 @keyframes skeleton-pulse {
   50% {
-    opacity: 0.15;
+    opacity: 0.5;
   }
 }
 
-/* Visitors who asked their device for less motion get still grey shapes. */
-@media (prefers-reduced-motion: reduce) {
-  .skeleton {
-    animation: none;
+/* ---------- Log in and register ---------- */
+
+/* One narrow column. From 600 px it becomes a panel with a hairline border,
+   like the enquiry form on the gym page. */
+.auth {
+  max-width: 480px;
+}
+
+@media (min-width: 600px) {
+  .auth {
+    margin-top: var(--space-2xl);
+    margin-bottom: var(--space-3xl);
+    padding: var(--space-xl);
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-md);
   }
 }
 
-/* Text only screen readers get (the grey shapes carry no meaning). */
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
+.auth h1 {
+  font-size: var(--font-xl);
+  margin-bottom: var(--space-sm);
+}
+
+.auth-intro {
+  margin: 0 0 var(--space-lg);
+}
+
+.auth form button[type='submit'] {
+  width: 100%;
+  margin-top: var(--space-sm);
+}
+
+.auth-switch {
+  margin: var(--space-lg) 0 0;
+  padding-top: var(--space-lg);
+  border-top: 1px solid var(--color-hairline);
+}
+
+/* "I want to": two tappable options instead of a drop-down. */
+.role-choice {
+  min-width: 0;
+  margin: 0;
   padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
   border: 0;
 }
 
-/* ---- Login and register pages (step 11) ---- */
-.auth form {
-  display: grid;
-  gap: var(--space-md);
-  max-width: 560px;
+.role-choice legend {
+  margin-bottom: var(--space-xs);
+  padding: 0;
+  font-size: var(--font-sm);
+  font-weight: var(--weight-label);
 }
 
-.auth [aria-invalid='true'] {
+.role-options {
+  display: grid;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-xs);
+}
+
+.role-option {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-ms);
+  min-height: var(--target-size);
+  padding: var(--space-ms) var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-weight: var(--weight-body);
+  cursor: pointer;
+  transition:
+    border-color var(--motion-duration) var(--motion-ease),
+    background-color var(--motion-duration) var(--motion-ease);
+}
+
+.role-option:hover {
+  border-color: var(--color-text);
+}
+
+/* Chosen = soft fill and ink border, like a chosen filter chip. */
+.role-option:has(input:checked) {
+  border-color: var(--color-text);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-soft-text);
+}
+
+.role-option:has(input:focus-visible) {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.role-option:has(input[aria-invalid='true']) {
   border: 2px solid var(--color-danger);
 }
 
-.auth button[type='submit'] {
-  justify-self: start;
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-  color: var(--color-accent-text);
-  cursor: pointer;
+.role-option input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  margin: 2px 0 0;
+  padding: 0;
+  border: 0;
+  accent-color: var(--color-accent);
 }
 
-/* Account links sit at the far end of the nav. */
-.nav-account {
+.role-option input:focus-visible {
+  outline: none; /* the whole option shows the ring */
+}
+
+.role-option-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.role-option-title {
+  font-weight: var(--weight-label);
+}
+
+.role-option:has(input:checked) .hint {
+  color: var(--color-accent-soft-text);
+}
+
+/* Gym form tag ticks */
+.check {
   display: inline-flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-sm);
-  margin-left: auto;
+  min-height: var(--target-size);
+  margin-right: var(--space-md);
+  font-weight: var(--weight-body);
 }
 
-.nav-user {
-  font-size: var(--font-sm);
-  overflow-wrap: anywhere;
+.check input {
+  width: 20px;
+  min-height: 20px;
+  accent-color: var(--color-accent);
 }
 
-.site-nav {
+/* ---------- Owner area ---------- */
+/* Plain stacked sections, headings and tables (DESIGN.md "Owner pages"). */
+
+/* Heading on the left, the page's one main action on the right. */
+.page-head {
+  display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-bottom: var(--space-md);
 }
 
-.site-nav button {
-  min-height: var(--target-size);
+.page-head h1 {
+  margin: 0;
+}
+
+.page-intro {
+  margin: 0 0 var(--space-lg);
+  max-width: var(--measure);
+}
+
+.dash-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin: 0 0 var(--space-xl);
+}
+
+.notice + .dash-links {
+  margin-top: var(--space-lg);
+}
+
+.dash-hint {
+  margin-bottom: var(--space-md);
+}
+
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.row-actions .button-link {
   padding: 0 var(--space-md);
-  cursor: pointer;
 }
 
-/* Owner dashboard */
-.dash-links a {
-  display: inline-block; /* min-height needs a box; inline links ignore it */
-  min-height: var(--target-size);
-  line-height: var(--target-size);
+/* Delete: red words on an outline button, last in the row. */
+button.button-quiet-danger {
+  color: var(--color-danger);
 }
 
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+button.button-quiet-danger:hover {
+  border-color: var(--color-danger);
+}
+
+/* A state in words with a small shape before it: filled = done, ring = waiting. */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-weight: var(--weight-label);
+}
+
+.status::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: currentColor;
+}
+
+.status-pending {
+  color: var(--color-warn);
+}
+
+.status-pending::before,
+.status-quiet::before {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+
+.status-quiet {
+  color: var(--color-muted);
+  font-weight: var(--weight-body);
 }
 
 .table-wrap {
   overflow-x: auto; /* a wide table scrolls inside its box, not the whole page */
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-md);
 }
 
 .dash-table {
@@ -669,10 +1403,98 @@ textarea {
 
 .dash-table th,
 .dash-table td {
-  padding: var(--space-sm) var(--space-md);
-  border-bottom: 1px solid var(--color-border);
+  padding: var(--space-ms) var(--space-md);
+  border-bottom: 1px solid var(--color-hairline);
   text-align: left;
   vertical-align: middle;
+}
+
+.dash-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+/* Column headings are quiet; each row's gym name is the strongest text in it. */
+.dash-table thead th {
+  color: var(--color-muted);
+  font-size: var(--font-sm);
+  font-weight: var(--weight-label);
+  background: var(--color-surface);
+}
+
+.dash-table tbody th {
+  color: var(--color-text);
+  font-weight: var(--weight-label);
+}
+
+.dash-table td > .badge {
+  display: flex;
+  width: fit-content;
+  margin-top: var(--space-xs);
+}
+
+/* Phones: each row becomes a small stacked card, with the column name before each value.
+   It stays a real table, so screen readers still read it as one. */
+@media (max-width: 719px) {
+  .dash-table-stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .dash-table-stack tr {
+    display: block;
+    padding: var(--space-md);
+    border-bottom: 1px solid var(--color-hairline);
+  }
+
+  .dash-table-stack tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .dash-table-stack th,
+  .dash-table-stack td {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+
+  .dash-table-stack tbody th {
+    margin-bottom: var(--space-sm);
+    font-size: var(--font-lg);
+  }
+
+  .dash-table-stack td {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: var(--space-sm);
+    align-items: center;
+    padding: var(--space-xs) 0;
+  }
+
+  .dash-table-stack td > .badge {
+    grid-column: 2;
+    margin-top: 0;
+    white-space: nowrap;
+  }
+
+  .dash-table-stack td::before {
+    content: attr(data-label);
+    color: var(--color-muted);
+    font-size: var(--font-sm);
+  }
+
+  /* The buttons need the full width, not a label column. */
+  .dash-table-stack td[data-label='Actions'] {
+    display: block;
+    padding-top: var(--space-ms);
+  }
+
+  .dash-table-stack td[data-label='Actions']::before {
+    content: none;
+  }
 }
 
 .dash-table a,
@@ -685,17 +1507,29 @@ textarea {
   justify-content: center;
 }
 
+.dash-table .badge,
+.nav-account .badge {
+  border: 1px solid var(--color-hairline);
+}
+
+.nav-account .badge {
+  margin-left: var(--space-xs);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
 .confirm {
   max-width: 28rem;
-  border: 2px solid var(--color-border);
+  padding: var(--space-lg);
+  border: 1px solid var(--color-hairline);
   border-radius: var(--radius-md);
   background: var(--color-bg);
   color: var(--color-text);
-  padding: var(--space-lg);
 }
 
 .confirm::backdrop {
-  background: var(--color-hero-shade);
+  background: var(--color-scrim);
 }
 
 .confirm-actions {
@@ -704,15 +1538,223 @@ textarea {
   justify-content: flex-end;
 }
 
-button.danger {
-  border: 2px solid var(--color-danger);
-  background: var(--color-danger-bg);
-  color: var(--color-danger);
+/* Gym form: one column of grouped sections, pairs side by side from 600 px. */
+.owner-form {
+  display: grid;
+  gap: var(--space-xl);
+  max-width: 720px;
+}
+
+.form-section {
+  display: grid;
+  gap: var(--space-md);
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-xl) 0 0;
+  border: 0;
+  border-top: 1px solid var(--color-hairline);
+}
+
+.form-section:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* Floated, so the legend lays out like a normal heading inside the grid. */
+.form-section > legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  font-size: var(--font-lg);
+  font-weight: var(--weight-heading);
+}
+
+.form-section textarea {
+  width: 100%;
+}
+
+.form-pair {
+  display: grid;
+  gap: var(--space-md);
+}
+
+@media (min-width: 600px) {
+  .form-pair {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Tags: tick boxes shaped like the search filter chips. */
+.tag-ticks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.tag-ticks .check {
+  margin: 0;
+  padding: 0 var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition:
+    border-color var(--motion-duration) var(--motion-ease),
+    background-color var(--motion-duration) var(--motion-ease);
+}
+
+.tag-ticks .check:hover {
+  border-color: var(--color-text);
+}
+
+.tag-ticks .check:has(input:checked) {
+  border-color: var(--color-text);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-soft-text);
+}
+
+.tag-ticks .check:has(input:focus-visible) {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.tag-ticks .check input {
+  width: 18px;
+  min-height: 18px;
+  margin: 0;
+  padding: 0;
+}
+
+.tag-ticks .check input:focus-visible {
+  outline: none; /* the whole chip shows the ring */
+}
+
+.form-actions button[type='submit'] {
+  min-width: 12rem;
+}
+
+/* Photo manager: its own section under the form. */
+.photos,
+.photos-later {
+  max-width: 720px;
+  margin-top: var(--space-2xl);
+  padding-top: var(--space-xl);
+  border-top: 1px solid var(--color-hairline);
+}
+
+.photos h2 {
+  font-size: var(--font-lg);
+}
+
+.photo-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-md);
+  margin: var(--space-md) 0 var(--space-lg);
+  padding: 0;
+  list-style: none;
+}
+
+.photo-tile {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.photo-list img,
+.photo-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}
+
+.photo-preview img {
+  max-width: 240px;
+}
+
+/* The file picker's own button, drawn like the site's outline buttons. */
+.photo-pick input[type='file'] {
+  padding: var(--space-xs);
+  line-height: calc(var(--field-height) - 2 * var(--space-xs) - 2px);
+}
+
+.photo-pick input[type='file']::file-selector-button {
+  min-height: 36px;
+  margin-right: var(--space-md);
+  padding: 0 var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: var(--weight-label);
+  cursor: pointer;
+}
+
+.photo-preview {
+  display: grid;
+  gap: var(--space-md);
+  margin-top: var(--space-md);
+  padding: var(--space-lg);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-md);
 }
 
 /* Enquiries inbox */
-.enquiry-list { list-style: none; padding: 0; display: grid; gap: var(--space-md); }
-.enquiry { padding: var(--space-md); border: 1px solid var(--color-border); border-radius: var(--radius-sm); }
-.enquiry-unread { border-left: 4px solid var(--color-accent); }
-.enquiry-message { white-space: pre-wrap; overflow-wrap: anywhere; }
-.nav-account .badge { margin-left: var(--space-xs); }
+.enquiry-list {
+  display: grid;
+  gap: var(--space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.enquiry-list .enquiry {
+  padding: var(--space-lg);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-md);
+}
+
+/* Unread: a thick ink bar plus the word "Unread", not colour alone. Ink, not purple:
+   purple is kept for things you can press. */
+.enquiry-list .enquiry-unread {
+  border-left: 4px solid var(--color-text);
+}
+
+.enquiry-list .enquiry p {
+  margin: 0;
+}
+
+.enquiry-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-md);
+}
+
+.enquiry-gym {
+  font-size: var(--font-md);
+}
+
+.enquiry-date {
+  color: var(--color-muted);
+  font-size: var(--font-sm);
+}
+
+.enquiry-list .enquiry .enquiry-from {
+  margin: var(--space-xs) 0 var(--space-ms);
+  color: var(--color-muted);
+  font-size: var(--font-sm);
+}
+
+.enquiry-list .enquiry .enquiry-message {
+  max-width: var(--measure);
+  margin-bottom: var(--space-md);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.enquiry-list .enquiry .enquiry-message:last-child {
+  margin-bottom: 0;
+}

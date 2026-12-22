@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../api/listings.js';
@@ -51,6 +51,17 @@ describe('GymFormPage', () => {
     expect(createMyGym).not.toHaveBeenCalled();
   });
 
+  it('groups the boxes under named sections, so a screen reader hears where each box belongs', async () => {
+    mount('/dashboard/new');
+    const where = screen.getByRole('group', { name: 'Where it is' });
+    expect(within(where).getByLabelText('Street address')).toBeTruthy();
+    expect(within(where).getByLabelText('Latitude')).toBeTruthy();
+    const price = screen.getByRole('group', { name: 'Monthly price' });
+    expect(within(price).getByLabelText('Highest monthly price (KSh)')).toBeTruthy();
+    expect(within(screen.getByRole('group', { name: 'About the gym' })).getByLabelText('Gym name')).toBeTruthy();
+    expect(within(await screen.findByRole('group', { name: 'Tags' })).getByLabelText('Yoga')).toBeTruthy();
+  });
+
   it('creates a gym with numbers as numbers and chosen tags, then returns to the list', async () => {
     createMyGym.mockResolvedValue({ id: 9 });
     mount('/dashboard/new');
@@ -84,6 +95,22 @@ describe('GymFormPage', () => {
     save();
     expect((await screen.findByRole('alert')).textContent).toMatch(/could not reach/i);
     expect(screen.getByLabelText('Gym name').value).toBe('Baobab Barbell');
+  });
+
+  // Same bug as the log-in page (found in real Chrome, step 21): with the banner
+  // up, every key press moved the cursor to it.
+  it('with the banner up, editing a box keeps the cursor in that box', async () => {
+    createMyGym.mockRejectedValue(new ApiError('Could not reach the server.', { status: 0 }));
+    mount('/dashboard/new');
+    fillAll();
+    save();
+    await screen.findByRole('alert');
+    const box = screen.getByLabelText('Gym name');
+    box.focus();
+    for (const text of ['Baobab Barbel', 'Baobab Barbell 2']) {
+      type('Gym name', text);
+      expect(document.activeElement).toBe(box);
+    }
   });
 
   it('edit: loads the gym, then saves changes with PATCH', async () => {

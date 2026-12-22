@@ -10,6 +10,7 @@ import EnquiriesPage from './pages/EnquiriesPage.jsx';
 import BillingPage from './pages/BillingPage.jsx';
 import BoostResultPage from './pages/BoostResultPage.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
+import PageMeta from './components/PageMeta.jsx';
 import { useAuth } from './AuthContext.jsx';
 import { useUnread } from './lib/unread.js';
 import { loadFavourites, saveFavourites, toggleFavourite } from './lib/favourites.js';
@@ -36,14 +37,21 @@ export default function App() {
 
   return (
     <>
-      {/* NavLink adds aria-current="page" to the link for the page you are on. */}
-      <nav className="site-nav" aria-label="Main">
-        <NavLink to="/" end>
-          Find a gym
-        </NavLink>
-        <NavLink to="/favourites">Saved gyms ({favourites.length})</NavLink>
-        <AccountLinks />
-      </nav>
+      <header className="site-header">
+        <div className="site-header-inner">
+          <Link className="brand" to="/">
+            Nairobi Gyms
+          </Link>
+          {/* NavLink adds aria-current="page" to the link for the page you are on. */}
+          <nav className="site-nav" aria-label="Main">
+            <NavLink to="/" end>
+              Find a gym
+            </NavLink>
+            <NavLink to="/favourites">Saved gyms ({favourites.length})</NavLink>
+            <AccountLinks />
+          </nav>
+        </div>
+      </header>
       <Routes>
         <Route path="/" element={<SearchPage favourites={favourites} onToggleFavourite={toggle} />} />
         <Route path="/listing/:slug" element={<DetailRoute favourites={favourites} onToggleFavourite={toggle} />} />
@@ -108,7 +116,7 @@ function DetailRoute(props) {
 function NotFound() {
   return (
     <main className="page">
-      <title>Page not found | Nairobi gyms</title>
+      <PageMeta title="Page not found | Nairobi gyms" description="That address does not match any page on this Nairobi gym directory." noindex />
       <Link className="back-link" to="/">
         ← Back to search
       </Link>

@@ -9,10 +9,9 @@ vi.mock('../AuthContext.jsx', () => ({ useAuth: () => auth }));
 import AuthPage from './AuthPage.jsx';
 import { safeFrom } from '../lib/account.js';
 
-// Tiny stand-ins for a person: set a box's text, pick an option, press a button.
+// Tiny stand-ins for a person: set a box's text, press a button or a choice.
 const userEvent = {
   type: async (box, text) => fireEvent.change(box, { target: { value: text } }),
-  selectOptions: async (box, value) => fireEvent.change(box, { target: { value } }),
   click: async (button) => fireEvent.click(button),
 };
 
@@ -59,6 +58,25 @@ describe('login page', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Log in' }));
     expect((await screen.findByRole('alert')).textContent).toMatch(/wrong email or password/i);
   });
+
+  // Found in real Chrome (step 21): after a wrong password every key press moved
+  // the cursor to the banner, so only the first letter of the retry went in.
+  it('after a wrong password, retyping keeps the cursor in the password box', async () => {
+    auth.login.mockRejectedValue(new ApiError('Wrong email or password.', { status: 401 }));
+    mount('login');
+    await userEvent.type(screen.getByLabelText('Email'), 'o@x.co');
+    const box = screen.getByLabelText('Password');
+    await userEvent.type(box, 'nope');
+    await userEvent.click(screen.getByRole('button', { name: 'Log in' }));
+    await screen.findByRole('alert');
+
+    box.focus();
+    for (const text of ['r', 'ri', 'rig', 'righ', 'right']) {
+      await userEvent.type(box, text);
+      expect(document.activeElement).toBe(box);
+    }
+    expect(box.value).toBe('right');
+  });
 });
 
 describe('register page', () => {
@@ -71,6 +89,26 @@ describe('register page', () => {
     expect(auth.register).not.toHaveBeenCalled();
   });
 
+  it('shows both roles as visible choices; a missing role marks them and focuses the first', async () => {
+    mount('register');
+    const group = screen.getByRole('group', { name: 'I want to' });
+    const choices = screen.getAllByRole('radio');
+    expect(choices.map((c) => c.value)).toEqual(['visitor', 'owner']);
+    expect(choices.every((c) => group.contains(c) && !c.checked)).toBe(true);
+    // Each choice has a short name and its explanation as a description.
+    expect(screen.getByRole('radio', { name: 'Find a gym' }).getAttribute('aria-describedby')).toMatch(/hint/);
+
+    await userEvent.type(screen.getByLabelText('Email'), 'a@b.co');
+    await userEvent.type(screen.getByLabelText(/Password/), 'longenough1');
+    await userEvent.click(screen.getByRole('button', { name: 'Create an account' }));
+    expect(document.activeElement).toBe(choices[0]);
+    expect(choices.every((c) => c.getAttribute('aria-invalid') === 'true')).toBe(true);
+    expect(choices[0].getAttribute('aria-describedby')).toMatch(/role-error/);
+
+    await userEvent.click(screen.getByLabelText('Find a gym'));
+    expect(choices[0].checked).toBe(true);
+  });
+
   it('shows the server message for one box under that box, not in a banner', async () => {
     auth.register.mockRejectedValue(
       new ApiError('Check the form.', { status: 400, fields: { password: ['This password is too common.'] } }),
@@ -78,7 +116,7 @@ describe('register page', () => {
     mount('register');
     await userEvent.type(screen.getByLabelText('Email'), 'a@b.co');
     await userEvent.type(screen.getByLabelText(/Password/), 'password123');
-    await userEvent.selectOptions(screen.getByLabelText('I want to'), 'owner');
+    await userEvent.click(screen.getByLabelText('List my gym'));
     await userEvent.click(screen.getByRole('button', { name: 'Create an account' }));
     expect(await screen.findByText('This password is too common.')).toBeTruthy();
     expect(screen.queryByRole('alert')).toBeNull();
@@ -95,7 +133,7 @@ describe('register page', () => {
     mount('register');
     await userEvent.type(screen.getByLabelText('Email'), 'a@b.co');
     await userEvent.type(screen.getByLabelText(/Password/), 'password123');
-    await userEvent.selectOptions(screen.getByLabelText('I want to'), 'owner');
+    await userEvent.click(screen.getByLabelText('List my gym'));
     await userEvent.click(screen.getByRole('button', { name: 'Create an account' }));
     await screen.findByText('This password is too common.');
 
@@ -115,7 +153,7 @@ describe('register page', () => {
     mount('register');
     await userEvent.type(screen.getByLabelText('Email'), 'a@b.co');
     await userEvent.type(screen.getByLabelText(/Password/), 'longenough1');
-    await userEvent.selectOptions(screen.getByLabelText('I want to'), 'owner');
+    await userEvent.click(screen.getByLabelText('List my gym'));
     await userEvent.click(screen.getByRole('button', { name: 'Create an account' }));
     await waitFor(() => expect(auth.login).toHaveBeenCalled());
     expect(auth.register).toHaveBeenCalledWith({ email: 'a@b.co', password: 'longenough1', role: 'owner' });
