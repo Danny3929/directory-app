@@ -343,3 +343,11 @@ Still unwritten: why the first real-browser save failed when 169 tests passed (a
 - Real Chrome (localhost): `/?q=yoga`, a gym page and Back each showed exactly one canonical, og:title, og:url and description, with the right production address.
 - Old flaky test, confirmed not mine: "a good Send posts to the API ... is focused" (EnquiryForm) failed 1 of 3 runs alone with these changes and 1 of 6 on the previous commit without them. Full suite: 433 pass on the rerun. Lint: only the old AuthContext warning. Build works and copies `share.jpg`.
 - Old bug spotted, not fixed (outside this step): `DetailPage.jsx` keys the "Similar gyms" answer as the fixed text `#` instead of the gym's slug, so moving from one gym to another can briefly show the first gym's similar list, and "Try again" there shows no loading state. Waiting on Dan's OK as a one-line fix.
+
+## Slice notes: robots.txt and sitemap.xml, design refresh step 24 (2026-12-22)
+- What: `frontend/scripts/build-sitemap.mjs` writes `public/sitemap.xml` (home page plus one address per gym) and `public/robots.txt` (everything open except `/dashboard` and `/api/`, with the sitemap's address). It runs before every build (`prebuild`), so Vercel rebuilds both on each deploy (`96d9b93`, `0abfdf1`, `26fcf2a`).
+- Gyms come from the live API, following every "next" page, so the gym an owner added shows up: 46 live against 45 in the seed file. If the API is asleep or down, the script falls back to the seed list and prints why, so a deploy never fails on it. Checked all three ways: live (46), `SITEMAP_SOURCE=seed` (45), API pointed at a dead address (45, "fetch failed").
+- Guard: only plain slugs (lowercase letters, digits, single dashes) become addresses, so an odd owner-typed slug can't break the XML.
+- Not in the sitemap on purpose: saved gyms (empty for a crawler, kept on the visitor's device), log in and sign up.
+- Tests that can fail: two breaks (bad slugs let through; sitemap line removed from robots), three tests failed, restored. Built site served by `vite preview`: robots.txt `text/plain`, sitemap.xml `text/xml`, share.jpg `image/jpeg`, all 200. Production check comes with step 27.
+- Full suite: the two known EnquiryForm focus flakes failed together once, then 442 of 442 passed. Lint: only the old warning.
