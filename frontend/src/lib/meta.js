@@ -43,3 +43,39 @@ export function gymDescription(gym) {
   parts.push('See photos and send an enquiry.');
   return clip(parts.join(' '));
 }
+
+// Facts about one gym for Google, as schema.org structured data (JSON-LD).
+// ExerciseGym is schema.org's kind of LocalBusiness for gyms. Facts the gym
+// does not have are left out rather than sent empty.
+// image: { src } from gymImage(), a site path made into a full address here.
+export function gymJsonLd(gym, image) {
+  const data = {
+    '@context': 'https://schema.org',
+    '@type': 'ExerciseGym',
+    name: gym.name,
+    url: canonicalUrl(`/listing/${gym.slug}`),
+  };
+  if (gym.description) data.description = gym.description;
+  if (image?.src) data.image = new URL(image.src, SITE_URL).href;
+  const address = { '@type': 'PostalAddress', addressCountry: 'KE' };
+  if (gym.address) address.streetAddress = gym.address;
+  if (gym.area) address.addressLocality = gym.area;
+  if (gym.city) address.addressRegion = gym.city;
+  if (gym.zip) address.postalCode = gym.zip;
+  data.address = address;
+  if (Number.isFinite(gym.lat) && Number.isFinite(gym.lng)) {
+    data.geo = { '@type': 'GeoCoordinates', latitude: gym.lat, longitude: gym.lng };
+  }
+  if (gym.priceMin != null) {
+    data.priceRange = `${formatPrice(gym)} a month`;
+    data.currenciesAccepted = 'KES';
+  }
+  return data;
+}
+
+// JSON for inside a <script> tag. JSON.stringify alone would leave "</script>"
+// in a gym name as it is, ending the tag early; "\u003c" means the same "<" to
+// a JSON reader but can never close the tag.
+export function safeJsonLd(data) {
+  return JSON.stringify(data).replace(/</g, '\\u003c');
+}

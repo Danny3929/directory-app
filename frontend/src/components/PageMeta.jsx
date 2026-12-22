@@ -26,7 +26,17 @@ const metaTag = (attr, key) =>
 //   adding second copies, and puts the site-wide text back when the page closes.
 // - canonical: the page's official address. Defaults to the address in the
 //   browser without its ?search part; a page can pass its own (search uses "/").
-export default function PageMeta({ title, description, canonical }) {
+// - noindex: for pages that must never show in search results ("page not
+//   found", a gym that does not exist). The app answers every address with
+//   status 200, so this tag is what tells Google "not a real page".
+export default function PageMeta({ title, description, canonical, noindex = false }) {
+  useLayoutEffect(() => {
+    if (!noindex) return undefined;
+    const tag = metaTag('name', 'robots');
+    tag.setAttribute('content', 'noindex');
+    return () => tag.remove();
+  }, [noindex]);
+
   // Layout effect: the tags change in the same step as the <title>, so a crawler
   // (or a test) never sees a new title next to the last page's description.
   useLayoutEffect(() => {

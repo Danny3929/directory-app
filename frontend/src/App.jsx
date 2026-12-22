@@ -116,7 +116,7 @@ function DetailRoute(props) {
 function NotFound() {
   return (
     <main className="page">
-      <PageMeta title="Page not found | Nairobi gyms" description="That address does not match any page on this Nairobi gym directory." />
+      <PageMeta title="Page not found | Nairobi gyms" description="That address does not match any page on this Nairobi gym directory." noindex />
       <Link className="back-link" to="/">
         ← Back to search
       </Link>

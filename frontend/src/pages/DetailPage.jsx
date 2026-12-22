@@ -10,8 +10,9 @@ import { gymImage } from '../lib/gymImage.js';
 import { formatPrice } from '../lib/price.js';
 import { tagLabel } from '../lib/tags.js';
 import { backLink } from '../lib/route.js';
-import { gymDescription } from '../lib/meta.js';
+import { gymDescription, gymJsonLd } from '../lib/meta.js';
 import PageMeta from '../components/PageMeta.jsx';
+import JsonLd from '../components/JsonLd.jsx';
 
 // One gym in full. The page asks the fake API for it by slug and shows one of:
 // loading, error (with Try again), not found, or the gym.
@@ -76,7 +77,10 @@ export default function DetailPage({ slug, favourites = [], onToggleFavourite })
       <PageMeta
         title={`${status === 'ready' ? gym.name : titles[status]} | Nairobi gyms`}
         description={status === 'ready' ? gymDescription(gym) : undefined}
+        noindex={status === 'notfound'}
       />
+      {/* Facts Google can read as a business listing (address, map point, prices). */}
+      {status === 'ready' && <JsonLd data={gymJsonLd(gym, image)} />}
       {/* Goes back to the same search (or saved gyms) the visitor came from. */}
       <Link className="back-link" to={back.to}>
         ← {back.label}
