@@ -372,6 +372,7 @@ Still unwritten: why the first real-browser save failed when 169 tests passed (a
   - 2026-12-22, Dan said remove it: the `directory-app-two.vercel.app` domain was disconnected from the old `directory-app` Vercel project (the project itself was kept, so this can be undone). It now answers 404; the production address still answers 200.
 - Bug found and fixed (2026-12-22): "Similar gyms" kept the previous gym's list on screen while the next gym's list loaded. Cause: the key that ties each answer to its gym was a fixed `#` (the slug and retry count had been lost from the template), so any old answer counted as current. Fix: the key is `slug#retry` again; a new test opens a second gym whose list never answers and checks it shows "Loading similar gyms" and not the old list (it failed before the fix).
 - Preview deploys had no `VITE_API_URL` (set for Production only on Vercel), so the preview build called `localhost:8000` and the gym list never loaded. Needs the same value added for Preview.
+  - 2026-12-22, Dan said OK: added `VITE_API_URL=/api/v1` as a separate Config variable for Preview only (the Production one is untouched; editing it or using "Redeploy" asks for an email code, so a fresh push builds the preview instead).
 - Production address only: the one README line that named the old address now names the production one (rechecked: `/`, `?q=yoga`, `?zip=abc` and a photo all 200). The mention in the Task 5 notes above is history and stays.
 
 ## SEO: PageSpeed Insights, design refresh step 28 (2026-12-22)
@@ -391,7 +392,7 @@ Run on pagespeed.web.dev at 1:38-1:39 pm (the keyless PageSpeed API had used up 
 - Screenshot: `docs/screenshots/seo-pagespeed-gym-mobile-before.jpg`.
 
 ## Summary: design refresh and SEO (Joy's two guides), 2026-12-22
-One place for Joy; details are in the slice notes above. Branch `design-refresh`, not pushed yet.
+One place for Joy; details are in the slice notes above. Branch `design-refresh`, pushed 2026-12-22 and merged into `task-5-payments` (the branch production builds from) after Dan's OK.
 
 **What changed**
 - Look: Dan chose look B, "neighbourhood guide" (Airbnb-like: white, photo-led, one purple accent); the brief is `frontend/DESIGN.md`. New tokens in light and dark, Plus Jakarta Sans served from the site, cropped WebP photos with alt text.
@@ -417,9 +418,9 @@ One place for Joy; details are in the slice notes above. Branch `design-refresh`
 **SEO findings**
 - Joy's four: no description (fixed), one title everywhere (fixed earlier), random Vercel name (README now uses only the production address; a clean name needs Dan's Vercel account), pages drawn by JavaScript (links audited, sitemap and structured data added; Google renders the pages, chat apps only see the site-wide preview).
 - PageSpeed before deploy: Performance 99-100, LCP 0.4-1.7 s, CLS 0-0.059, no real-user INP data yet. SEO 83 only because the fixes are not live.
-- Production sends no `x-robots-tag`. The old address `directory-app-two.vercel.app` is still live (duplicate site); canonical tags will point Google at the right one, and removing it needs Dan.
+- Production sends no `x-robots-tag`. The old address `directory-app-two.vercel.app` was removed after Dan's OK (now 404), so there is no duplicate site.
 
 **Open bugs found along the way**
-- `DetailPage.jsx` keys "Similar gyms" with the fixed text `#` instead of the gym's slug, so moving between gyms can briefly show the previous gym's similar list. One-line fix, waiting on Dan's OK.
+- `DetailPage.jsx` keyed "Similar gyms" with the fixed text `#` instead of the gym's slug, so moving between gyms could briefly show the previous gym's similar list. Fixed in `afe4af4` with a test that failed first.
 - Flaky test: the EnquiryForm focus tests fail about 1 run in 6, also on older commits; they pass on rerun.
 - Visitors' browsers log 401/403 from the session check (`auth/me`, `auth/refresh`); harmless, costs 4 points of Best Practices.
