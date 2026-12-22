@@ -65,6 +65,8 @@ describe('robots.txt', () => {
   });
 
   it('the committed file matches what the script writes', () => {
-    expect(readFileSync(new URL('../../public/robots.txt', import.meta.url), 'utf8')).toBe(robotsTxt());
+    // Git on Windows may check the file out with \r\n line ends; the rules are the same.
+    const file = readFileSync(new URL('../../public/robots.txt', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+    expect(file).toBe(robotsTxt());
   });
 });
