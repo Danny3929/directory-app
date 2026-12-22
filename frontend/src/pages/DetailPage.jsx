@@ -8,6 +8,7 @@ import { DetailSkeleton } from '../components/Skeletons.jsx';
 import { fetchListing, fetchSimilarListings } from '../api/listings.js';
 import { gymImage } from '../lib/gymImage.js';
 import { formatPrice } from '../lib/price.js';
+import { tagLabel } from '../lib/tags.js';
 import { backLink } from '../lib/route.js';
 
 // One gym in full. The page asks the fake API for it by slug and shows one of:
@@ -125,7 +126,7 @@ export default function DetailPage({ slug, favourites = [], onToggleFavourite })
             {gym.tags?.length > 0 && (
               <ul className="tags" aria-label="Tags">
                 {gym.tags.map((tag) => (
-                  <li key={tag}>{tag}</li>
+                  <li key={tag}>{tagLabel(tag)}</li>
                 ))}
               </ul>
             )}

@@ -898,19 +898,22 @@ button.danger {
   font-weight: var(--weight-label);
 }
 
+/* Tags are plain muted words ("Classes · Women's"), not pills: a pill looks like
+   a filter chip you can press, and these cannot be pressed (DESIGN.md, Gym card). */
 .tags {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-xs);
-  margin-top: var(--space-sm);
+  margin-top: var(--space-xs);
+  color: var(--color-muted);
+  font-size: var(--font-sm);
 }
 
-.tags li {
-  padding: 2px var(--space-sm);
-  border-radius: var(--radius-full);
-  background: var(--color-surface);
-  color: var(--color-muted);
-  font-size: var(--font-xs);
+.tags li + li::before {
+  /* The dot is decoration: the empty alt text after "/" keeps screen readers quiet
+     (they already hear a list). The first line is for browsers without alt text. */
+  content: '·';
+  content: '·' / '';
+  padding: 0 var(--space-sm);
 }
 
 /* Heart: a round white button; filled heart when saved (shape, not only colour). */

@@ -1,6 +1,7 @@
 import { Link, useLocation } from 'react-router';
 import { gymPath } from '../lib/route.js';
 import { formatPrice, formatKsh } from '../lib/price.js';
+import { tagLabel } from '../lib/tags.js';
 import FavouriteButton from './FavouriteButton.jsx';
 
 // One gym in the results list. It only shows what it is given.
@@ -48,7 +49,7 @@ export default function GymCard({ gym, image, overBudget = null, isFavourite = f
       {gym.tags?.length > 0 && (
         <ul className="tags" aria-label="Tags">
           {gym.tags.map((tag) => (
-            <li key={tag}>{tag}</li>
+            <li key={tag}>{tagLabel(tag)}</li>
           ))}
         </ul>
       )}

@@ -66,7 +66,8 @@ describe('DetailPage', () => {
     expect(own.getByText(/59 Wood Ave, Kilimani, Nairobi/)).toBeTruthy();
     expect(own.getByText(/Ksh 3,500/)).toBeTruthy();
     expect(own.getByText('Boxing bags and coached sessions.')).toBeTruthy();
-    expect(own.getByText('strength')).toBeTruthy();
+    // Tags read as words ("Strength"), the same as the filter chips, not raw slugs.
+    expect(own.getByText('Strength')).toBeTruthy();
     expect(own.getByText('Featured')).toBeTruthy();
   });
 
