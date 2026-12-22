@@ -49,7 +49,7 @@ The building was done by Moss, Dan's AI assistant (Claude), working from plans t
 - Chose Neon as the new free database when Render's free one was due to be deleted.
 - Signed in to Google (Search Console), Neon, Render and Vercel himself; Moss never typed his passwords.
 - Gave the Task 5 Explain-it answers in his own words (spoken on his phone, lightly tidied: "your server" became "our server", "(the webhook)" added).
-- Still to do: log in on the live gym site and save a gym, to confirm accounts work on the new database.
+- Logged in on the live gym site on his phone and saved a gym (22 Dec 2026), confirming accounts work on the new Neon database. (Saved gyms are kept on the device; the login is the part that reads the database.)
 
 **Moss (AI)**
 - Wrote the design brief from Dan's pick, the prompts record, and all the code changes: tokens, every page restyled, motion, contrast fixes, tests.
@@ -130,6 +130,5 @@ The building was done by Moss, Dan's AI assistant (Claude), working from plans t
 ## Not done yet, said plainly
 
 - A full listening pass with a screen reader (NVDA or Narrator) on the gym and owner pages.
-- Dan's log in and save on the live site since the database moved to Neon.
 - The site still runs on the random Vercel name (`directory-app-gtyc`).
 - The SEO guide's weeks 3-4 (keyword research, first blog post, Search Console review report) and local SEO (Google Business Profile): they need a real business and a few weeks of Search Console data.
