@@ -370,3 +370,19 @@ Still unwritten: why the first real-browser save failed when 169 tests passed (a
 - Not yet live: `robots.txt` on production still answers with the app's HTML page (`text/html`), because steps 23-26 are not deployed. Recheck after the push: it must be `text/plain`, and `sitemap.xml` `text/xml`.
 - Old address still live: https://directory-app-two.vercel.app also answers 200 with the site, which is duplicate content. After deploy, the canonical tags on both point at the gtyc address. Removing or redirecting the old Vercel project needs Dan's Vercel account; waiting on his decision.
 - Production address only: the one README line that named the old address now names the production one (rechecked: `/`, `?q=yoga`, `?zip=abc` and a photo all 200). The mention in the Task 5 notes above is history and stays.
+
+## SEO: PageSpeed Insights, design refresh step 28 (2026-12-22)
+Run on pagespeed.web.dev at 1:38-1:39 pm (the keyless PageSpeed API had used up its shared daily quota). **This is the live site before the design refresh is deployed** (the report's thumbnail shows the old look), so it is the "before" line; rerun the same four after deploy.
+
+| Page | Device | Perf | A11y | Best pr. | SEO | LCP | CLS | TBT (lab stand-in for INP) |
+|---|---|---|---|---|---|---|---|---|
+| Home `/` | Phone | 100 | 100 | 96 | 83 | 1.5 s | 0.059 | 0 ms |
+| Home `/` | Laptop | 100 | 100 | 96 | 83 | 0.4 s | 0 | 0 ms |
+| Gym `/listing/baobab-barbell` | Phone | 99 | 100 | 96 | 83 | 1.7 s | 0.059 | 0 ms |
+| Gym `/listing/baobab-barbell` | Laptop | 100 | 100 | 96 | 83 | 0.4 s | 0.005 | 0 ms |
+
+- All three Core Web Vitals are inside Google's "good" line (LCP under 2.5 s, CLS under 0.1). INP has **no real-user data** ("No Data": too few visitors for Chrome's field report), so the lab Total Blocking Time of 0 ms is the nearest stand-in.
+- SEO 83, both reasons already fixed on `design-refresh`: "no meta description" (step 22) and "robots.txt is not valid" (step 24; production still returns the app page for `/robots.txt`).
+- Best Practices 96: "browser errors in the console" are the visitor's normal not-logged-in answers from the session check, `auth/me` 401 then `auth/refresh` 403. Harmless, but Chrome logs any 4xx as an error. A later fix would be for the API to answer 200 with "no user" for a visitor; not in this plan.
+- Phone CLS 0.059 on both pages: small but not zero; recheck after deploy, since step 13 added fixed-size placeholders for this.
+- Screenshot: `docs/screenshots/seo-pagespeed-gym-mobile-before.jpg`.

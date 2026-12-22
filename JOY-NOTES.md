@@ -50,7 +50,7 @@ Status is updated as the work lands. Repos: `directory-app` (gym directory) and 
 | Not-found view marked noindex | `NotFound` page and unknown gyms | Done (`9ce733b`): robots noindex on "Page not found" and "Gym not found" only, removed on leaving. Tested and checked in Chrome |
 | Structured data (LocalBusiness on gym pages), Rich Results Test | Gym detail page; result in `NOTES.md` | Done (`9ce733b`): `ExerciseGym` (a LocalBusiness type) with address, map point and prices; owner-typed text escaped. Rich Results Test: 1 valid local business, only optional `telephone` missing. Screenshot `docs/screenshots/seo-rich-results-gym.jpg`; re-run on the live address after deploy |
 | `curl -I` for `x-robots-tag: noindex` | Output in `NOTES.md` | Done (2026-12-22): production sends no `x-robots-tag`; recheck robots.txt and sitemap types after deploy |
-| Core Web Vitals (LCP, INP, CLS) from PageSpeed Insights | `NOTES.md` > SEO | Not started |
+| Core Web Vitals (LCP, INP, CLS) from PageSpeed Insights | `NOTES.md` > SEO | Before-deploy run done (2026-12-22): home and a gym page, phone and laptop, Performance 99-100, LCP 0.4-1.7 s, CLS 0-0.059, INP no real-user data yet (lab TBT 0 ms). Rerun after deploy |
 | Search Console: URL-prefix property, HTML tag, verify, submit sitemap | `NOTES.md` > SEO, with screenshots | Not started |
 | One-page note of what was found | `NOTES.md` > SEO | Not started |
 
