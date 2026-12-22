@@ -32,7 +32,7 @@ Status is updated as the work lands. Repos: `directory-app` (gym directory) and 
 | `DESIGN.md`: final design brief | `studio-landing/DESIGN.md` | Done (22 Dec): palette, type, layout, motion, contrast figures, avoid list |
 | `/prompts` folder: every prompt, the questions asked, the answers | `studio-landing/prompts/` | Done (22 Dec): master prompt, three looks, Dan's pick ("B") word for word, final brief |
 | Before and after screenshots, desktop and phone | `studio-landing/docs/screenshots/` | Done (22 Dec): before (1440 and 390) and after (1440, 768 and 390), light and dark |
-| Short reflection (about five lines) | `studio-landing/README.md` > Reflection (from Dan's voice note) | Not started |
+| Short reflection (about five lines) | `studio-landing/prompts/04-reflection.md` | Done 22 Dec: Dan's own words, typed: "I went with b because it felt human like and had calm colors." (one line, kept as he wrote it) |
 
 ## SEO Guide
 
