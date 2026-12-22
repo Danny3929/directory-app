@@ -393,7 +393,7 @@ describe('SearchPage price range (Dan spec 2026-11-15: Min and Max boxes, overla
     expect(names()).toEqual(expect.arrayContaining(['Alpha Gym', 'Beta Gym']));
     expect(names()).toHaveLength(2);
     expect(window.location.search).toBe('?max=4000');
-    // Beta (3,000 – 5,000) is shown but marked; Alpha (up to 2,500) is not.
+    // Beta (3,000 to 5,000) is shown but marked; Alpha (up to 2,500) is not.
     expect(screen.getAllByText(/some plans over ksh 4,000/i)).toHaveLength(1);
   });
 
