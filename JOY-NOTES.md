@@ -28,10 +28,10 @@ Status is updated as the work lands. Repos: `directory-app` (gym directory) and 
 
 | What the guide asks for | Where it will be | Status |
 |---|---|---|
-| Hero and one more section redone with all five steps | `studio-landing` repo, live link in its README | Not started |
-| `DESIGN.md`: final design brief | `studio-landing/DESIGN.md` | Not started |
-| `/prompts` folder: every prompt, the questions asked, the answers | `studio-landing/prompts/` | Not started |
-| Before and after screenshots, desktop and phone | `studio-landing/docs/screenshots/` | Not started |
+| Hero and one more section redone with all five steps | `studio-landing` repo, live link in its README | Built (22 Dec, branch `design-practice`): Hero and Services in look B "Brand book"; not pushed yet |
+| `DESIGN.md`: final design brief | `studio-landing/DESIGN.md` | Done (22 Dec): palette, type, layout, motion, contrast figures, avoid list |
+| `/prompts` folder: every prompt, the questions asked, the answers | `studio-landing/prompts/` | Done (22 Dec): master prompt, three looks, Dan's pick ("B") word for word, final brief |
+| Before and after screenshots, desktop and phone | `studio-landing/docs/screenshots/` | Done (22 Dec): before (1440 and 390) and after (1440, 768 and 390), light and dark |
 | Short reflection (about five lines) | `studio-landing/README.md` > Reflection (from Dan's voice note) | Not started |
 
 ## SEO Guide
