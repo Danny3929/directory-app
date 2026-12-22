@@ -7,6 +7,22 @@
     <title>Find a gym in Nairobi</title>
     <!-- Site-wide description; each page swaps in its own (see src/components/PageMeta.jsx). -->
     <meta name="description" content="Find a gym in Nairobi. Search by area, price and facilities, compare photos and prices, then send the gym an enquiry." />
+    <!-- Official address and the preview chat apps show for a shared link. WhatsApp
+         and Facebook read only this file (they skip JavaScript), so these are the
+         site-wide set; PageMeta updates them per page for Google. SITE_URL in src/lib/meta.js must match. -->
+    <link rel="canonical" href="https://directory-app-gtyc.vercel.app/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Nairobi Gyms" />
+    <meta property="og:locale" content="en_KE" />
+    <meta property="og:title" content="Find a gym in Nairobi" />
+    <meta property="og:description" content="Find a gym in Nairobi. Search by area, price and facilities, compare photos and prices, then send the gym an enquiry." />
+    <meta property="og:url" content="https://directory-app-gtyc.vercel.app/" />
+    <meta property="og:image" content="https://directory-app-gtyc.vercel.app/share.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Nairobi Gyms: find a gym in Nairobi, compare photos and monthly prices." />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
     <div id="root"></div>

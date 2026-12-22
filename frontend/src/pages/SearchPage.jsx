@@ -167,7 +167,8 @@ export default function SearchPage({ favourites = [], onToggleFavourite }) {
 
   return (
     <main className="page">
-      <PageMeta title="Find a gym in Nairobi" description={DEFAULT_DESCRIPTION} />
+      {/* Every filtered search (?q=yoga) is the same page to Google: one official address. */}
+      <PageMeta title="Find a gym in Nairobi" description={DEFAULT_DESCRIPTION} canonical="/" />
       <header className="intro">
         <h1>Gyms near home or work, across Nairobi</h1>
         <p className="lead">Monthly prices and what each gym offers, area by area.</p>

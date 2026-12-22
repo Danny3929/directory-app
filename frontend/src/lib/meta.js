@@ -3,6 +3,21 @@
 import { formatPrice } from './price.js';
 import { tagLabel } from './tags.js';
 
+// The one public address of the site. Canonical links and share tags must be
+// full addresses, so they all start with this. index.html holds the same text
+// (meta.test.js checks the two match). Change both if the site moves.
+export const SITE_URL = 'https://directory-app-gtyc.vercel.app';
+export const SITE_NAME = 'Nairobi Gyms';
+// 1200 x 630 picture apps show beside a shared link (source: tools/share-image.html).
+export const SHARE_IMAGE = `${SITE_URL}/share.jpg`;
+
+// The page's one official address: no ?search part and no trailing slash, so
+// "/listing/x", "/listing/x/" and "/listing/x?ref=wa" all count as one page.
+export function canonicalUrl(path = '/') {
+  const clean = path.split(/[?#]/)[0].replace(/\/+$/, '').replace(/^\/*/, '/');
+  return `${SITE_URL}${clean}`;
+}
+
 // Search engines cut descriptions at roughly 155-160 characters.
 export const MAX_DESCRIPTION = 160;
 

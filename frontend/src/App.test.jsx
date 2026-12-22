@@ -131,6 +131,30 @@ describe('App routing', () => {
     expect(text).toContain('Ksh 3,000 to 4,000 a month');
   });
 
+  // Google runs JavaScript, so each page's canonical link and share title must
+  // be its own; there is only ever one of each tag.
+  const headOne = (selector, attr) => {
+    const tags = document.head.querySelectorAll(selector);
+    expect(tags.length, selector).toBe(1);
+    return tags[0].getAttribute(attr);
+  };
+
+  it("a gym page's canonical address and share tags are its own", async () => {
+    openAt('/listing/beta-gym/?ref=whatsapp');
+    await vi.waitFor(() => expect(document.title).toBe('Beta Gym | Nairobi gyms'));
+    const url = 'https://directory-app-gtyc.vercel.app/listing/beta-gym';
+    expect(headOne('link[rel="canonical"]', 'href')).toBe(url);
+    expect(headOne('meta[property="og:url"]', 'content')).toBe(url);
+    expect(headOne('meta[property="og:title"]', 'content')).toBe('Beta Gym | Nairobi gyms');
+    expect(headOne('meta[property="og:description"]', 'content')).toBe(headOne('meta[name="description"]', 'content'));
+  });
+
+  it('a filtered search points Google at the one search page', async () => {
+    openAt('/?q=alpha&page=2');
+    await screen.findByRole('link', { name: 'Alpha Gym' });
+    expect(headOne('link[rel="canonical"]', 'href')).toBe('https://directory-app-gtyc.vercel.app/');
+  });
+
   it('"Find a gym" in the menu starts a fresh search, even from a search', async () => {
     openAt('/?q=alpha');
     await screen.findByRole('link', { name: 'Alpha Gym' });
