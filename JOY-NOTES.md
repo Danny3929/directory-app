@@ -28,7 +28,7 @@ Status is updated as the work lands. Repos: `directory-app` (gym directory) and 
 
 | What the guide asks for | Where it will be | Status |
 |---|---|---|
-| Hero and one more section redone with all five steps | `studio-landing` repo, live link in its README | Built (22 Dec, branch `design-practice`): Hero and Services in look B "Brand book"; not pushed yet |
+| Hero and one more section redone with all five steps | `studio-landing` repo, live link in its README | Live 22 Dec (studio-landing PR #4 merged into `main`): Hero and Services in look B "Brand book", https://studio-landing-omega.vercel.app/ |
 | `DESIGN.md`: final design brief | `studio-landing/DESIGN.md` | Done (22 Dec): palette, type, layout, motion, contrast figures, avoid list |
 | `/prompts` folder: every prompt, the questions asked, the answers | `studio-landing/prompts/` | Done (22 Dec): master prompt, three looks, Dan's pick ("B") word for word, final brief |
 | Before and after screenshots, desktop and phone | `studio-landing/docs/screenshots/` | Done (22 Dec): before (1440 and 390) and after (1440, 768 and 390), light and dark |
@@ -51,7 +51,7 @@ Status is updated as the work lands. Repos: `directory-app` (gym directory) and 
 | Structured data (LocalBusiness on gym pages), Rich Results Test | Gym detail page; result in `NOTES.md` | Done (`9ce733b`): `ExerciseGym` (a LocalBusiness type) with address, map point and prices; owner-typed text escaped. Rich Results Test: 1 valid local business, only optional `telephone` missing. Screenshot `docs/screenshots/seo-rich-results-gym.jpg`; re-run on the live address after deploy |
 | `curl -I` for `x-robots-tag: noindex` | Output in `NOTES.md` | Done (2026-12-22): production sends no `x-robots-tag`; recheck robots.txt and sitemap types after deploy |
 | Core Web Vitals (LCP, INP, CLS) from PageSpeed Insights | `NOTES.md` > SEO | Before-deploy run done (2026-12-22): home and a gym page, phone and laptop, Performance 99-100, LCP 0.4-1.7 s, CLS 0-0.059, INP no real-user data yet (lab TBT 0 ms). Rerun after deploy |
-| Search Console: URL-prefix property, HTML tag, verify, submit sitemap | `NOTES.md` > SEO, with screenshots | Not started |
+| Search Console: URL-prefix property, HTML tag, verify, submit sitemap | `NOTES.md` > SEO, with screenshots | Done 22 Dec: verified by HTML tag, sitemap submitted, 47 pages found |
 | One-page note of what was found | `NOTES.md` > SEO | Not started |
 
 ### Studio landing page
@@ -59,7 +59,7 @@ Status is updated as the work lands. Repos: `directory-app` (gym directory) and 
 | What the guide asks for | Where it will be | Status |
 |---|---|---|
 | Keep the title pattern; same head, robots and sitemap checks | `studio-landing` head, `public/` | Done on branch `seo-share-tags` (`8f6a390`, `dafab17`, `64fcbbf`): title and description kept; canonical, share tags, share picture of the real hero, sitemap.xml, robots sitemap line; `npm run check:seo` checks the build. Deploys with step 36 |
-| Search Console property, verify, submit sitemap | `studio-landing/NOTES.md` | Not started |
+| Search Console property, verify, submit sitemap | `studio-landing/NOTES.md` | Done 22 Dec: verified by HTML tag, sitemap.xml submitted |
 
 ## Not in scope yet
 
