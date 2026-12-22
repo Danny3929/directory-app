@@ -28,6 +28,13 @@ export default function GymFormPage() {
   const [busy, setBusy] = useState(false);
   const [serverError, setServerError] = useState(null); // { fields, message }
   const boxes = useRef({});
+  const bannerRef = useRef(null);
+
+  // Focus the banner once, when a new server error arrives. A focusing ref ran on
+  // every render and took the cursor from the box while typing.
+  useEffect(() => {
+    if (serverError) bannerRef.current?.focus();
+  }, [serverError]);
 
   useEffect(() => {
     let cancelled = false;
@@ -45,7 +52,8 @@ export default function GymFormPage() {
   const change = (event) => {
     const { name, value } = event.target;
     setValues((v) => ({ ...v, [name]: value }));
-    setServerError((e) => e && { ...e, fields: { ...e.fields, [name]: undefined } });
+    // Same object when this box had no error, so the banner is not focused again.
+    setServerError((e) => (!e || !e.fields[name] ? e : { ...e, fields: { ...e.fields, [name]: undefined } }));
   };
   const toggleTag = (slug) =>
     setValues((v) => ({ ...v, tags: v.tags.includes(slug) ? v.tags.filter((t) => t !== slug) : [...v.tags, slug] }));
@@ -128,7 +136,7 @@ export default function GymFormPage() {
       <h1>{title}</h1>
       {!editing && <p className="hint page-intro">New gyms are reviewed by an admin before they appear in search.</p>}
       {showBanner && (
-        <div className="notice notice-error" role="alert" tabIndex={-1} ref={(el) => el?.focus()}>
+        <div className="notice notice-error" role="alert" tabIndex={-1} ref={bannerRef}>
           <p>{serverError.message}</p>
         </div>
       )}

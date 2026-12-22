@@ -97,6 +97,22 @@ describe('GymFormPage', () => {
     expect(screen.getByLabelText('Gym name').value).toBe('Baobab Barbell');
   });
 
+  // Same bug as the log-in page (found in real Chrome, step 21): with the banner
+  // up, every key press moved the cursor to it.
+  it('with the banner up, editing a box keeps the cursor in that box', async () => {
+    createMyGym.mockRejectedValue(new ApiError('Could not reach the server.', { status: 0 }));
+    mount('/dashboard/new');
+    fillAll();
+    save();
+    await screen.findByRole('alert');
+    const box = screen.getByLabelText('Gym name');
+    box.focus();
+    for (const text of ['Baobab Barbel', 'Baobab Barbell 2']) {
+      type('Gym name', text);
+      expect(document.activeElement).toBe(box);
+    }
+  });
+
   it('edit: loads the gym, then saves changes with PATCH', async () => {
     getMyGym.mockResolvedValue({
       id: 4, name: 'Acacia Yoga', description: 'Calm', address: '2 Rd', area: 'Kilimani', city: 'Nairobi',
