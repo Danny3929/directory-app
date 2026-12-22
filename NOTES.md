@@ -424,3 +424,11 @@ One place for Joy; details are in the slice notes above. Branch `design-refresh`
 - `DetailPage.jsx` keyed "Similar gyms" with the fixed text `#` instead of the gym's slug, so moving between gyms could briefly show the previous gym's similar list. Fixed in `afe4af4` with a test that failed first.
 - Flaky test: the EnquiryForm focus tests fail about 1 run in 6, also on older commits; they pass on rerun.
 - Visitors' browsers log 401/403 from the session check (`auth/me`, `auth/refresh`); harmless, costs 4 points of Best Practices.
+
+## Slice notes: hosting check and local Stripe end-to-end, Task 5 steps 37-38 (2026-12-22)
+- Step 37 was already in place: backend on Render (`directory-api-pbs2.onrender.com`), photos on Cloudinary. Checked live: an uploaded photo is served from `res.cloudinary.com`.
+- Open risk: the free Render database `directory-db` is deleted on 31 Dec 2026. Needs a new free database before then (Dan's pick).
+- Local run: Django on 8010, React on 5173, `stripe listen --forward-to http://127.0.0.1:8010/api/v1/billing/webhook/`, signing secret passed as an env var for that run only (never written to the repo).
+- Result: test card 4242, Ksh 500 boost of "Riverside Strength Club". Stripe CLI shows `checkout.session.completed` forwarded, Django answered 200, gym featured until 11 Feb 2027, success page said "Confirmed". Screenshot: `docs/boost-local-confirmed.jpg`.
+- Tried to break it: fake signature 400; no signature 400; same event resent by Stripe got 200 but changed nothing (featured date the same, still one processed event). Checkout for an unpublished gym 400; for another owner's gym 404.
+- Mistake (AI): the first payment never reached the server. The Stripe CLI was logged in to a different sandbox than the key in `backend/.env`, so it listened to the wrong account. Fix: start `stripe listen` with `--api-key` from the same `.env`. The unconfirmed first checkout stays "pending", which is correct: only the webhook marks a boost paid.
