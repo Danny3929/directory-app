@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { deleteMyGym, listMyGyms } from '../api/owner.js';
 import { goTo, startBoost } from '../api/billing.js';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
+import PageMeta from '../components/PageMeta.jsx';
 
 const dateText = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 const isFeatured = (gym) => Boolean(gym.featured_until) && new Date(gym.featured_until) > new Date();
@@ -60,7 +61,7 @@ export default function DashboardPage() {
 
   return (
     <main className="page">
-      <title>My gyms | Nairobi gyms</title>
+      <PageMeta title="My gyms | Nairobi gyms" description="Your gym listings: edit details and photos, see enquiries, and boost a gym to the top of search." />
       <div className="page-head">
         <h1>My gyms</h1>
         <Link className="button-link button-primary" to="/dashboard/new">Add a gym</Link>

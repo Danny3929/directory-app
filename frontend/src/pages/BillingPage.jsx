@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { listBoosts } from '../api/billing.js';
+import PageMeta from '../components/PageMeta.jsx';
 
 const dateText = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 const STATUS = { paid: 'Paid', pending: 'Not confirmed' };
@@ -32,7 +33,7 @@ export default function BillingPage() {
 
   return (
     <main className="page">
-      <title>Billing history | Nairobi gyms</title>
+      <PageMeta title="Billing history | Nairobi gyms" description="Every boost you have paid for: which gym, when it ran and what it cost." />
       <Link className="back-link" to="/dashboard">← Back to my gyms</Link>
       <h1>Billing history</h1>
       <p className="hint page-intro">Each boost shows a gym first in search for 30 days. Only Stripe's confirmation marks one as paid.</p>

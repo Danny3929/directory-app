@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { listEnquiries, markEnquiryRead } from '../api/owner.js';
 import { unreadChanged } from '../lib/unread.js';
+import PageMeta from '../components/PageMeta.jsx';
 
 // The owner's inbox: messages sent to their gyms, newest first, 12 per page.
 // Unread ones say "Unread" in words (not only bold). Marking one read asks the
@@ -44,7 +45,7 @@ export default function EnquiriesPage() {
 
   return (
     <main className="page">
-      <title>Enquiries | Nairobi gyms</title>
+      <PageMeta title="Enquiries | Nairobi gyms" description="Messages visitors sent to your gyms, newest first, with the unread ones marked." />
       <Link className="back-link" to="/dashboard">← Back to my gyms</Link>
       <h1>Enquiries</h1>
       {state.status === 'loading' && <p role="status" className="hint">Loading your enquiries…</p>}

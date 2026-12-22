@@ -9,6 +9,8 @@ import { isOverBudget, priceRangeError, priceText } from '../lib/price.js';
 import GymCard from '../components/GymCard.jsx';
 import AreaRow from '../components/AreaRow.jsx';
 import { AreaRowSkeleton, GymGridSkeleton } from '../components/Skeletons.jsx';
+import PageMeta from '../components/PageMeta.jsx';
+import { DEFAULT_DESCRIPTION } from '../lib/meta.js';
 
 const ZIP_LENGTH = 5;
 const PRICE_DIGITS = 6;
@@ -165,7 +167,7 @@ export default function SearchPage({ favourites = [], onToggleFavourite }) {
 
   return (
     <main className="page">
-      <title>Find a gym in Nairobi</title>
+      <PageMeta title="Find a gym in Nairobi" description={DEFAULT_DESCRIPTION} />
       <header className="intro">
         <h1>Gyms near home or work, across Nairobi</h1>
         <p className="lead">Monthly prices and what each gym offers, area by area.</p>

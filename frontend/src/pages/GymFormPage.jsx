@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { createMyGym, getMyGym, listTags, updateMyGym } from '../api/owner.js';
 import PhotoManager from '../components/PhotoManager.jsx';
 import { EMPTY_GYM, fromGym, gymErrors, toPayload } from '../lib/gymForm.js';
+import PageMeta from '../components/PageMeta.jsx';
 
 // Create (/dashboard/new) and edit (/dashboard/:id/edit) share this form.
 // Same pattern as the other forms: our checks after the first submit, then the
@@ -131,7 +132,10 @@ export default function GymFormPage() {
 
   return (
     <main className="page owner-form-page">
-      <title>{`${title} | Nairobi gyms`}</title>
+      <PageMeta
+        title={`${title} | Nairobi gyms`}
+        description={editing ? 'Change your gym’s details, prices, opening hours and photos.' : 'Add your gym: name, area, prices, opening hours and what it offers.'}
+      />
       <Link className="back-link" to="/dashboard">← Back to my gyms</Link>
       <h1>{title}</h1>
       {!editing && <p className="hint page-intro">New gyms are reviewed by an admin before they appear in search.</p>}

@@ -4,6 +4,7 @@ import { fetchListings } from '../api/listings.js';
 import { gymImage } from '../lib/gymImage.js';
 import GymCard from '../components/GymCard.jsx';
 import { GymGridSkeleton } from '../components/Skeletons.jsx';
+import PageMeta from '../components/PageMeta.jsx';
 
 // The gyms the visitor saved with the heart. Saved ids live in localStorage
 // (see lib/favourites.js); this page fetches the gyms and shows the saved ones.
@@ -36,7 +37,10 @@ export default function FavouritesPage({ favourites = [], onToggleFavourite }) {
 
   return (
     <main className="page">
-      <title>Saved gyms | Nairobi gyms</title>
+      <PageMeta
+        title="Saved gyms | Nairobi gyms"
+        description="The Nairobi gyms you saved with the heart, kept on this device so you can compare them and send an enquiry."
+      />
       <h1>Saved gyms</h1>
 
       {data.status === 'loading' && (

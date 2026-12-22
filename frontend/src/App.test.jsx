@@ -92,6 +92,45 @@ describe('App routing', () => {
     await vi.waitFor(() => expect(document.title).toBe(title));
   });
 
+  // Search results show a page's title and description, so each public page
+  // needs its own pair, and there is only ever one description tag.
+  const description = () => document.head.querySelectorAll('meta[name="description"]');
+  const pageMeta = async (url, title) => {
+    openAt(url);
+    await vi.waitFor(() => expect(document.title).toBe(title));
+    const tags = description();
+    expect(tags.length).toBe(1);
+    const text = tags[0].getAttribute('content');
+    cleanup();
+    return text;
+  };
+
+  it('every public page has its own title and description', async () => {
+    const pages = [
+      ['/', 'Find a gym in Nairobi'],
+      ['/favourites', 'Saved gyms | Nairobi gyms'],
+      ['/listing/alpha-gym', 'Alpha Gym | Nairobi gyms'],
+      ['/listing/beta-gym', 'Beta Gym | Nairobi gyms'],
+      ['/login', 'Log in | Nairobi gyms'],
+      ['/register', 'Create an account | Nairobi gyms'],
+      ['/nonsense', 'Page not found | Nairobi gyms'],
+    ];
+    const texts = [];
+    for (const [url, title] of pages) {
+      const text = await pageMeta(url, title);
+      expect(text.length, url).toBeGreaterThan(50);
+      expect(text.length, url).toBeLessThanOrEqual(160);
+      texts.push(text);
+    }
+    expect(new Set(texts).size).toBe(pages.length);
+  });
+
+  it("a gym page's description names the gym, its area and its price", async () => {
+    const text = await pageMeta('/listing/beta-gym', 'Beta Gym | Nairobi gyms');
+    expect(text).toContain('Beta Gym in Kilimani, Nairobi');
+    expect(text).toContain('Ksh 3,000 to 4,000 a month');
+  });
+
   it('"Find a gym" in the menu starts a fresh search, even from a search', async () => {
     openAt('/?q=alpha');
     await screen.findByRole('link', { name: 'Alpha Gym' });

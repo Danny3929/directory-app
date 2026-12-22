@@ -10,6 +10,8 @@ import { gymImage } from '../lib/gymImage.js';
 import { formatPrice } from '../lib/price.js';
 import { tagLabel } from '../lib/tags.js';
 import { backLink } from '../lib/route.js';
+import { gymDescription } from '../lib/meta.js';
+import PageMeta from '../components/PageMeta.jsx';
 
 // One gym in full. The page asks the fake API for it by slug and shows one of:
 // loading, error (with Try again), not found, or the gym.
@@ -70,8 +72,11 @@ export default function DetailPage({ slug, favourites = [], onToggleFavourite })
 
   return (
     <main className="page">
-      {/* React moves <title> into the page head: it is the browser tab's name. */}
-      <title>{`${status === 'ready' ? gym.name : titles[status]} | Nairobi gyms`}</title>
+      {/* Tab name and search-result line; the gym's own facts once it has loaded. */}
+      <PageMeta
+        title={`${status === 'ready' ? gym.name : titles[status]} | Nairobi gyms`}
+        description={status === 'ready' ? gymDescription(gym) : undefined}
+      />
       {/* Goes back to the same search (or saved gyms) the visitor came from. */}
       <Link className="back-link" to={back.to}>
         ← {back.label}

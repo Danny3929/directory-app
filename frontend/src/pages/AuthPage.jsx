@@ -2,6 +2,13 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../AuthContext.jsx';
 import { loginErrors, registerErrors, safeFrom, PASSWORD_MIN } from '../lib/account.js';
+import PageMeta from '../components/PageMeta.jsx';
+
+// Search-result lines: both pages speak to gym owners, as the forms do.
+const DESCRIPTIONS = {
+  login: 'Gym owners: log in to update your Nairobi gym listing, photos and prices, and read enquiries from visitors.',
+  register: 'Create a gym owner account to list your Nairobi gym with photos and prices, and get enquiries from people nearby.',
+};
 
 // One page for both forms: mode is 'login' or 'register'.
 // Same pattern as the enquiry form: our checks first (after the first submit),
@@ -118,7 +125,7 @@ export default function AuthPage({ mode }) {
 
   return (
     <main className="page auth">
-      <title>{`${title} | Nairobi gyms`}</title>
+      <PageMeta title={`${title} | Nairobi gyms`} description={DESCRIPTIONS[mode]} />
       <h1>{title}</h1>
       <p className="auth-intro muted">{INTRO[mode]}</p>
       {showBanner && (
