@@ -288,3 +288,15 @@ Still unwritten: why the first real-browser save failed when 169 tests passed (a
 - Saved gyms: the empty state now has a "Find a gym" button-styled link (still a real link) and says saved gyms stay on this device. A removed gym showed as loose text stretching the whole row; now a grey tile the size of a card photo.
 - Known, not changed: the top bar counts a removed saved gym ("Saved gyms (3)") while the page says "2 saved gyms" until Remove is pressed. Older behaviour; the grey tile explains the gap.
 - Checked with screenshots at 390 and 1440 px, light and dark, including the chosen and error states of the role choice. 1 new test (failed when the error marking was removed). 374 tests pass, lint clean apart from the old AuthContext warning.
+
+## Slice notes: owner pages, design refresh step 16 (2026-12-22)
+- How checked: a throwaway owner on the local database (3 gyms: pending, published, featured; 3 enquiries; one paid and one unconfirmed boost), screenshots of every owner page at 390 and 1440 px, light and dark. Password kept outside the repo.
+- Bug found: on phones the My gyms table ran off the screen; Edit, Delete and Boost were cut off. Same for billing. Fix: below 720 px each row stacks into a small card with the column name before each value. Still a real table (thead hidden visually, not removed), so the tests and screen readers still see rows.
+- Gym names in tables were styled like the grey column headings; now ink and bold. A stray line under the last gym name is gone. The " · " separators between owner links rendered as loose dots; now outline buttons, with "Add a gym" as the one filled button beside the heading.
+- Status is words plus a shape: filled dot = Published / Paid, ring = Pending approval / Not confirmed (warn colour). Delete moved last, in red words.
+- Enquiries: the unread bar was purple, which the brief keeps for things you can press; now ink, plus the word "Unread".
+- Gym form: was the 480 px log-in panel with 10 boxes in a row, 14 tag tick boxes one per line, and Save touching the Photos heading. Now four named groups (About the gym, Where it is, Monthly price, Tags) as fieldsets with legends, pairs side by side from 600 px, tags as chips like the search filters, Photos a separate section with 4:3 tiles and a styled file button.
+- AI mistake caught: I first wrote "The first photo is the one visitors see on the gym's card" under Photos. Checked `gymImage.js`: cards only use seeded photo names, so an uploaded photo may not be the card photo. Removed the line instead of claiming it.
+- Local database was missing the billing table (migration never run); applied `migrate` locally.
+- Login rate limit (10 an hour) blocked my screenshot script after a few runs, which shows the limit works. Fixed on my side by logging in once and reusing the cookies.
+- 1 new test (form groups) and 1 new check (billing empty state links to My gyms); both failed when the feature was removed. 375 tests pass, lint clean apart from the old AuthContext warning.
