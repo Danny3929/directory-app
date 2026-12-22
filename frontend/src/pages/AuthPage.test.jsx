@@ -58,6 +58,25 @@ describe('login page', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Log in' }));
     expect((await screen.findByRole('alert')).textContent).toMatch(/wrong email or password/i);
   });
+
+  // Found in real Chrome (step 21): after a wrong password every key press moved
+  // the cursor to the banner, so only the first letter of the retry went in.
+  it('after a wrong password, retyping keeps the cursor in the password box', async () => {
+    auth.login.mockRejectedValue(new ApiError('Wrong email or password.', { status: 401 }));
+    mount('login');
+    await userEvent.type(screen.getByLabelText('Email'), 'o@x.co');
+    const box = screen.getByLabelText('Password');
+    await userEvent.type(box, 'nope');
+    await userEvent.click(screen.getByRole('button', { name: 'Log in' }));
+    await screen.findByRole('alert');
+
+    box.focus();
+    for (const text of ['r', 'ri', 'rig', 'righ', 'right']) {
+      await userEvent.type(box, text);
+      expect(document.activeElement).toBe(box);
+    }
+    expect(box.value).toBe('right');
+  });
 });
 
 describe('register page', () => {

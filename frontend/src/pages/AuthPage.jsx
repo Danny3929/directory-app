@@ -54,7 +54,9 @@ export default function AuthPage({ mode }) {
     const { name, value } = event.target;
     setValues((v) => ({ ...v, [name]: value }));
     setServerError((e) => {
-      if (!e) return e;
+      // Nothing to clear for this box: keep the same object. A new copy would count
+      // as a new error and the banner would take the cursor on every key press.
+      if (!e || !e.fields[name]) return e;
       const fields = { ...e.fields, [name]: undefined };
       const hadFieldErrors = Object.values(e.fields).some(Boolean);
       // The message only described the field errors: once none are left, drop it,
