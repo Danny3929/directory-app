@@ -281,3 +281,10 @@ Still unwritten: why the first real-browser save failed when 169 tests passed (a
 - Saved gyms page showed plain "Loading…" text instead of the grey cards the brief asks for; now matches the search page.
 - 6 new tests; each one failed when the feature was removed, then passed. 373 tests pass.
 - Flaky: under heavy load (three dev servers running) the full suite twice had one different test time out; both reran green alone and in two full reruns. Not a code bug, noted in case it repeats.
+
+## Slice notes: saved gyms, log in and sign up, design refresh step 15 (2026-12-22)
+- Sign up: "I want to" was a drop-down that hid its two choices. Now two tappable options in a fieldset with a legend; each radio is named by its short title and described by its one-line hint. A missing choice gives both a red border, links the error text and moves focus to the first option.
+- Log in and sign up sit in one 480 px panel (hairline border from 600 px, plain on phones), with a full-width submit and one plain line under the heading. The line had to stay true: logging in gives visitors nothing extra, so it speaks to owners, and sign up says saved gyms work without an account.
+- Saved gyms: the empty state now has a "Find a gym" button-styled link (still a real link) and says saved gyms stay on this device. A removed gym showed as loose text stretching the whole row; now a grey tile the size of a card photo.
+- Known, not changed: the top bar counts a removed saved gym ("Saved gyms (3)") while the page says "2 saved gyms" until Remove is pressed. Older behaviour; the grey tile explains the gap.
+- Checked with screenshots at 390 and 1440 px, light and dark, including the chosen and error states of the role choice. 1 new test (failed when the error marking was removed). 374 tests pass, lint clean apart from the old AuthContext warning.
