@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { fetchListings } from '../api/listings.js';
 import { gymImage } from '../lib/gymImage.js';
 import GymCard from '../components/GymCard.jsx';
+import { GymGridSkeleton } from '../components/Skeletons.jsx';
 
 // The gyms the visitor saved with the heart. Saved ids live in localStorage
 // (see lib/favourites.js); this page fetches the gyms and shows the saved ones.
@@ -39,9 +40,13 @@ export default function FavouritesPage({ favourites = [], onToggleFavourite }) {
       <h1>Saved gyms</h1>
 
       {data.status === 'loading' && (
-        <p role="status" className="muted">
-          Loading saved gyms…
-        </p>
+        <>
+          {/* One real message for screen readers; one grey card per saved gym on screen. */}
+          <p role="status" className="visually-hidden">
+            Loading saved gyms…
+          </p>
+          <GymGridSkeleton count={Math.min(favourites.length || 3, 12)} />
+        </>
       )}
 
       {data.status === 'error' && (
