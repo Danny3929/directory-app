@@ -47,8 +47,8 @@ Status is updated as the work lands. Repos: `directory-app` (gym directory) and 
 | robots.txt and sitemap.xml with every gym page | `frontend/public/`, made by `frontend/scripts/build-sitemap.mjs` before each build | Done (`96d9b93`, `0abfdf1`): sitemap lists the home page and all 46 live gyms (read from the live API, seed list as fallback); robots.txt keeps `/dashboard` and `/api/` out and names the sitemap. Tested, and served correctly by the built site |
 | Canonical and Open Graph tags, share image | `frontend/index.html`, `components/PageMeta.jsx`, `frontend/public/share.jpg` | Done (`de8c867`, `4d55211`): one canonical and a full Open Graph set on every page; filtered searches point at `/`. 1200 x 630 share picture in the brief's look. WhatsApp and Facebook skip JavaScript, so they show the site-wide preview for every link; Google sees each page's own. Checked by tests and in real Chrome |
 | One h1 per page, logical headings | Checked per page, findings in `NOTES.md` | Not started |
-| Not-found view marked noindex | `NotFound` page | Not started |
-| Structured data (LocalBusiness on gym pages), Rich Results Test | Gym detail page; result in `NOTES.md` | Not started |
+| Not-found view marked noindex | `NotFound` page and unknown gyms | Done (`9ce733b`): robots noindex on "Page not found" and "Gym not found" only, removed on leaving. Tested and checked in Chrome |
+| Structured data (LocalBusiness on gym pages), Rich Results Test | Gym detail page; result in `NOTES.md` | Done (`9ce733b`): `ExerciseGym` (a LocalBusiness type) with address, map point and prices; owner-typed text escaped. Rich Results Test: 1 valid local business, only optional `telephone` missing. Screenshot `docs/screenshots/seo-rich-results-gym.jpg`; re-run on the live address after deploy |
 | `curl -I` for `x-robots-tag: noindex` | Output in `NOTES.md` | Not started |
 | Core Web Vitals (LCP, INP, CLS) from PageSpeed Insights | `NOTES.md` > SEO | Not started |
 | Search Console: URL-prefix property, HTML tag, verify, submit sitemap | `NOTES.md` > SEO, with screenshots | Not started |
